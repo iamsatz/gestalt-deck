@@ -10,7 +10,7 @@ import { KNOWLEDGE_SECTIONS } from './gestalt-knowledge'
 const STOPWORDS = new Set([
   'the', 'a', 'an', 'of', 'to', 'in', 'on', 'for', 'and', 'or', 'is', 'are', 'was', 'were',
   'what', 'how', 'do', 'does', 'i', 'you', 'your', 'my', 'me', 'with', 'this', 'that', 'it',
-  'be', 'can', 'will', 'about', 'give', 'me', 'tell', 'like',
+  'be', 'can', 'will', 'about', 'give', 'tell', 'like',
 ])
 
 function tokens(s: string): string[] {
@@ -89,15 +89,9 @@ function findPrinciples(queryTokens: string[]): { p: Principle; score: number }[
   return scored.sort((a, b) => b.score - a.score)
 }
 
-function findPrinciple(queryTokens: string[]): Principle | null {
-  const matches = findPrinciples(queryTokens)
-  return matches[0]?.p ?? null
-}
-
 /* When a query describes a whole screen rather than asking a direct
    question, and it touches 2+ principles, blend a short note per principle
-   instead of picking one and dumping its canned UI-example list — that's
-   what actually happened before and it ignored most of what was described. */
+   instead of picking one and dumping its canned UI-example list. */
 function looksDescriptive(queryTokens: string[]): boolean {
   const cues = ['screen', 'page', 'layout', 'see', 'looks', 'describe', 'here']
   return queryTokens.length >= 12 || queryTokens.some((t) => cues.includes(t))

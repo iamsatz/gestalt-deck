@@ -85,7 +85,7 @@ export const GALLERY: Record<string, GalleryItem[]> = {
         sourceUrl: 'https://refero.design/pages/7c7e0a65-f5f8-47cb-868a-a3b6bda125d3',
         note: 'The top links (Inbox, Tasks, Calendars) read as core navigation; the indented pages below read as a separate “All” workspace group — spacing alone drew that line.',
         pins: [
-          { n: 1, xPct: 8, yPct: 13, why: 'The top links (Inbox, Tasks, Calendars) read as core navigation; the indented pages below read as a separat…' },
+          { n: 1, xPct: 8, yPct: 13, why: 'The top links (Inbox, Tasks, Calendars) read as core navigation; the indented pages below read as a separate All workspace group.' },
           { n: 2, xPct: 8, yPct: 30, why: 'spacing alone drew that line.' },
         ],
       },
@@ -375,7 +375,7 @@ export const GALLERY: Record<string, GalleryItem[]> = {
         app: 'Coolors',
         sourceUrl: 'https://refero.design/pages/4087cc13-31e6-427f-b859-f786f3dd0a20',
         note: 'None of these cards have loaded their real content yet, but because every placeholder shares the same grey, the same shape and the same size, you instantly read them as one coherent grid — not nine random grey boxes.',
-        pins: [{ n: 1, xPct: 33, yPct: 32, why: 'None of these cards have loaded their real content yet, but because every placeholder shares the same grey, — pin 1.' }],
+        pins: [{ n: 1, xPct: 33, yPct: 32, why: 'None of these cards have loaded their real content yet, but every placeholder shares the same grey shape — similarity holds the grid together.' }],
       },
     },
     {
@@ -413,7 +413,7 @@ export const GALLERY: Record<string, GalleryItem[]> = {
         sourceUrl: 'https://refero.design/screens/1b552141-11de-465b-906f-3fc1ee7d0de2',
         note: 'Look past the colour this time: every tile is the identical rounded card, the identical tag icon, in the identical position. Shape similarity is doing just as much work here as colour is.',
         pins: [
-          { n: 1, xPct: 50, yPct: 45, why: 'Look past the colour this time: every tile is the identical rounded card, the identical tag icon, in the id…' },
+          { n: 1, xPct: 50, yPct: 45, why: 'Look past the colour: every tile is the identical rounded card and tag icon in the identical layout — similarity groups them.' },
           { n: 2, xPct: 25, yPct: 67, why: 'Shape similarity is doing just as much work here as colour is.' },
         ],
       },
@@ -675,7 +675,7 @@ export const GALLERY: Record<string, GalleryItem[]> = {
         app: 'Waterllama',
         sourceUrl: 'https://refero.design/screens/035a1f33-80d5-412b-881f-802647c60ca9',
         note: 'Even at just 19%, the short filled segment still reads as "the start of a path toward 100%," not as a random coloured block.',
-        pins: [{ n: 1, xPct: 50, yPct: 66, why: 'Even at just 19%, the short filled segment still reads as "the start of a path toward 100%," not as a rando — pin 1.' }],
+        pins: [{ n: 1, xPct: 50, yPct: 66, why: 'Even at 19%, the short filled segment still reads as the start of a path toward 100% — continuation, not a random bar.' }],
       },
     },
     {
@@ -748,7 +748,7 @@ export const GALLERY: Record<string, GalleryItem[]> = {
         note: 'Flat, then a clean diagonal climb — your eye glides along it the same way it glides along the Typefully chart in the live example, because it is the same underlying shape.',
         pins: [
           { n: 1, xPct: 25, yPct: 83, why: 'Flat, then a clean diagonal climb.' },
-          { n: 2, xPct: 71, yPct: 69, why: 'your eye glides along it the same way it glides along the Typefully chart in the live example, because it i…' },
+          { n: 2, xPct: 71, yPct: 69, why: 'Your eye glides along it the same way it follows the Typefully chart — because it is one continuous path.' },
         ],
       },
     },
@@ -766,7 +766,7 @@ export const GALLERY: Record<string, GalleryItem[]> = {
         app: 'Apple Books',
         sourceUrl: 'https://refero.design/screens/f34db4f9-bfab-4079-88d9-736cb13f3d30',
         note: 'Same trick as the Netflix live example, different content entirely: slice the last item at the edge, and the row reads as continuing off-screen rather than ending there.',
-        pins: [{ n: 1, xPct: 97, yPct: 49, why: 'Same trick as the Netflix live example, different content entirely: slice the last item at the edge, and th — pin 1.' }],
+        pins: [{ n: 1, xPct: 97, yPct: 49, why: 'Same trick as the Netflix live example: slice the last item at the edge, and the eye continues past the clip.' }],
       },
     },
     {
@@ -824,7 +824,7 @@ export const GALLERY: Record<string, GalleryItem[]> = {
         note: 'Different vendors, different amounts, different rows entirely — but check three boxes and Mercury treats them as one unit for the next action, exactly like the live example above.',
         pins: [
           { n: 1, xPct: 20, yPct: 37, why: 'Different vendors, different amounts, different rows entirely.' },
-          { n: 2, xPct: 30, yPct: 90, why: 'but check three boxes and Mercury treats them as one unit for the next action, exactly like the live exampl…' },
+          { n: 2, xPct: 30, yPct: 90, why: 'Check three boxes and Mercury treats them as one unit for the next action — shared destiny, like the live example.' },
         ],
       },
     },
@@ -861,7 +861,7 @@ export const GALLERY: Record<string, GalleryItem[]> = {
         note: 'Common fate doesn\'t need a crowd — even one checked contact gets pulled out of the list and into its own tracked group, visibly counted as "1 selected."',
         pins: [
           { n: 1, xPct: 40, yPct: 32, why: 'Common fate doesn\'t need a crowd.' },
-          { n: 2, xPct: 85, yPct: 16, why: 'even one checked contact gets pulled out of the list and into its own tracked group, visibly counted as "1 …' },
+          { n: 2, xPct: 85, yPct: 16, why: 'Even one checked contact gets pulled into its own tracked group, visibly counted as selected together.' },
         ],
       },
     },
@@ -881,7 +881,7 @@ export const GALLERY: Record<string, GalleryItem[]> = {
         note: 'Two totally different photos, two different visual markers (a purple frame, a yellow check) — but both signal the same underlying group membership, the way two dots moving the same direction signal the same flock.',
         pins: [
           { n: 1, xPct: 50, yPct: 19, why: 'Two totally different photos, two different visual markers (a purple frame, a yellow check).' },
-          { n: 2, xPct: 18, yPct: 33, why: 'but both signal the same underlying group membership, the way two dots moving the same direction signal the…' },
+          { n: 2, xPct: 18, yPct: 33, why: 'Both signal the same group membership — the way two dots moving the same direction signal they belong together.' },
         ],
       },
     },
@@ -898,10 +898,10 @@ export const GALLERY: Record<string, GalleryItem[]> = {
         alt: 'Dropbox photo picker mid-deletion: "2 Selected" header and a "Deleting…" progress modal over the same two checked photos.',
         app: 'Dropbox',
         sourceUrl: 'https://refero.design/screens/fbaa0fe6-b90e-4ed1-94c0-7386c27829cf',
-        note: 'This is common fate paying off: the two photos that were grouped by selection are now visibly sharing their fate — disappearing together, tracked by one "Deleting…" progress modal.',
+        note: 'This is common fate paying off: the two photos that were grouped by selection are now visibly sharing their fate — They disappear together, tracked by one Deleting progress modal — shared destiny made visible.',
         pins: [
-          { n: 1, xPct: 50, yPct: 8, why: 'This is common fate paying off: the two photos that were grouped by selection are now visibly sharing their…' },
-          { n: 2, xPct: 50, yPct: 52, why: 'disappearing together, tracked by one "Deleting…" progress modal.' },
+          { n: 1, xPct: 50, yPct: 8, why: 'Common fate paying off: the two photos grouped by selection now share the same delete motion.' },
+          { n: 2, xPct: 50, yPct: 52, why: 'They disappear together, tracked by one Deleting progress modal — shared destiny made visible.' },
         ],
       },
     },
@@ -977,7 +977,7 @@ export const GALLERY: Record<string, GalleryItem[]> = {
         sourceUrl: 'https://refero.design/pages/75de68e6-3f4f-41b2-9586-e5ae13a5f2b3',
         note: 'At this scale the pattern is unmistakable: 24 unrelated articles, unified purely by a shared checkmark, now move through "Generate" as a single batch instead of 24 separate clicks.',
         pins: [
-          { n: 1, xPct: 31, yPct: 27, why: 'At this scale the pattern is unmistakable: 24 unrelated articles, unified purely by a shared checkmark, now — pin 1.' },
+          { n: 1, xPct: 31, yPct: 27, why: 'At this scale the pattern is clear: 24 unrelated articles unified by a shared checkmark — one selected set.' },
           { n: 2, xPct: 22, yPct: 40, why: 'At this scale the pattern is unmistakable: 24 unrelated articles, unified purely by a shared checkmark, now — pin 2.' },
         ],
       },
@@ -1079,7 +1079,7 @@ export const GALLERY: Record<string, GalleryItem[]> = {
         sourceUrl: 'https://refero.design/pages/d9db959f-3cf8-4ec0-9cc4-daaf8ec67cbf',
         note: 'Figure/ground handles the layering; colour then does extra work inside the figure itself, red-outlining the one button you should think hardest about.',
         pins: [
-          { n: 1, xPct: 50, yPct: 45, why: 'Figure/ground handles the layering; colour then does extra work inside the figure itself, red-outlining the — pin 1.' },
+          { n: 1, xPct: 50, yPct: 45, why: 'Figure/ground handles the layering; colour then does extra work inside the figure, red-outlining the active control.' },
           { n: 2, xPct: 86, yPct: 60, why: 'Figure/ground handles the layering; colour then does extra work inside the figure itself, red-outlining the — pin 2.' },
         ],
       },
@@ -1099,7 +1099,7 @@ export const GALLERY: Record<string, GalleryItem[]> = {
         sourceUrl: 'https://refero.design/pages/1d15caa5-b648-4962-950d-3522930568a2',
         note: 'Three layers deep: dimmed page (ground), modal (figure), and a colour popover that becomes a second, even higher figure on top of the first. Figure/ground stacks.',
         pins: [
-          { n: 1, xPct: 50, yPct: 47, why: 'Three layers deep: dimmed page (ground), modal (figure), and a colour popover that becomes a second, even h…' },
+          { n: 1, xPct: 50, yPct: 47, why: 'Three layers deep: dimmed page (ground), modal (figure), and a colour popover that becomes a second, hotter figure.' },
           { n: 2, xPct: 5, yPct: 13, why: 'Figure/ground stacks.' },
         ],
       },
@@ -1158,7 +1158,7 @@ export const GALLERY: Record<string, GalleryItem[]> = {
         app: 'LEGO Builder',
         sourceUrl: 'https://refero.design/screens/34e9565c-8aed-4013-966d-d787480bd93a',
         note: 'Even when the figure covers 90% of the screen, that thin dimmed sliver of colour at the top is enough to confirm there is a "ground" page still sitting underneath.',
-        pins: [{ n: 1, xPct: 95, yPct: 10, why: 'Even when the figure covers 90% of the screen, that thin dimmed sliver of colour at the top is enough to co — pin 1.' }],
+        pins: [{ n: 1, xPct: 95, yPct: 10, why: 'Even when the figure covers 90% of the screen, that thin dimmed sliver at the top is enough to confirm the ground.' }],
       },
     },
     {
@@ -1199,7 +1199,7 @@ export const GALLERY: Record<string, GalleryItem[]> = {
         note: 'Same card shape, same internal layout, three times over — the repetition and even spacing is what makes this read as "one set to compare," rather than three separate pages stapled together.',
         pins: [
           { n: 1, xPct: 20, yPct: 40, why: 'Same card shape, same internal layout, three times over.' },
-          { n: 2, xPct: 50, yPct: 40, why: 'the repetition and even spacing is what makes this read as "one set to compare," rather than three separate…' },
+          { n: 2, xPct: 50, yPct: 40, why: 'Repetition and even spacing make this read as one set to compare, rather than three separate cards.' },
           { n: 3, xPct: 80, yPct: 40, why: 'Same card shape, same internal layout, three times over.' },
         ],
       },
@@ -1341,7 +1341,7 @@ export const GALLERY: Record<string, GalleryItem[]> = {
         note: 'The photo itself is full of movement and asymmetry — but the layout container around it is exactly even with the form side, so the page as a whole still reads as composed.',
         pins: [
           { n: 1, xPct: 25, yPct: 40, why: 'The photo itself is full of movement and asymmetry.' },
-          { n: 2, xPct: 75, yPct: 40, why: 'but the layout container around it is exactly even with the form side, so the page as a whole still reads a…' },
+          { n: 2, xPct: 75, yPct: 40, why: 'The layout container is even with the form side, so the page as a whole still reads as a balanced split.' },
         ],
       },
     },
@@ -1501,7 +1501,7 @@ export const GALLERY: Record<string, GalleryItem[]> = {
         note: 'Both cards sit on the same grey page background — the white fill alone is what separates "contrast mode" from "accent colour" as two unrelated groups of controls.',
         pins: [
           { n: 1, xPct: 50, yPct: 49, why: 'Both cards sit on the same grey page background.' },
-          { n: 2, xPct: 50, yPct: 81, why: 'the white fill alone is what separates "contrast mode" from "accent colour" as two unrelated groups of cont…' },
+          { n: 2, xPct: 50, yPct: 81, why: 'The white fill alone separates contrast mode from accent colour as two unrelated control groups.' },
         ],
       },
     },
@@ -1561,7 +1561,7 @@ export const GALLERY: Record<string, GalleryItem[]> = {
         note: 'Both cards are the same white-on-grey styling — their separate rounded edges are the only signal that "your stats" and "your settings" are two different kinds of content.',
         pins: [
           { n: 1, xPct: 50, yPct: 27, why: 'Both cards are the same white-on-grey styling.' },
-          { n: 2, xPct: 50, yPct: 71, why: 'their separate rounded edges are the only signal that "your stats" and "your settings" are two different ki…' },
+          { n: 2, xPct: 50, yPct: 71, why: 'Separate rounded edges are the only signal that your stats and your settings are two different kinds of group.' },
         ],
       },
     },
@@ -1602,8 +1602,8 @@ export const GALLERY: Record<string, GalleryItem[]> = {
         sourceUrl: 'https://refero.design/pages/c73b97cf-6e53-4909-9a57-2c2dd1c3f710',
         note: 'Three sibling pages, spaced apart with nothing else in common, read as one family purely because a line runs from their parent to each of them. Drop down a level and the same trick repeats: Services\' own line splits to Personal Banking and Business Banking — the tree is entirely made of lines, not boxes.',
         pins: [
-          { n: 1, xPct: 50, yPct: 29, why: 'Three sibling pages, spaced apart with nothing else in common, read as one family purely because a line run…' },
-          { n: 2, xPct: 50, yPct: 39, why: 'Drop down a level and the same trick repeats: Services\' own line splits to Personal Banking and Business Ba…' },
+          { n: 1, xPct: 50, yPct: 29, why: 'Three sibling pages, spaced apart with nothing else in common, read as one family purely because a line joins them.' },
+          { n: 2, xPct: 50, yPct: 39, why: 'Drop down a level and the same trick repeats: Services\' own line splits to Personal Banking and Business Banking.' },
           { n: 3, xPct: 50, yPct: 58, why: 'the tree is entirely made of lines, not boxes.' },
         ],
       },
@@ -1625,7 +1625,7 @@ export const GALLERY: Record<string, GalleryItem[]> = {
         pins: [
           { n: 1, xPct: 67, yPct: 34, why: 'Same shape, same colour, same size.' },
           { n: 2, xPct: 67, yPct: 48, why: 'nothing here tells the boxes apart except position.' },
-          { n: 3, xPct: 67, yPct: 61, why: 'The arrows are what turn five loose rectangles into a single readable process, and what tell you which one …' },
+          { n: 3, xPct: 67, yPct: 61, why: 'The arrows turn five loose rectangles into a single readable process and tell you which step comes first.' },
         ],
       },
     },
@@ -1645,7 +1645,7 @@ export const GALLERY: Record<string, GalleryItem[]> = {
         note: 'Two tasks can be weeks apart on the calendar and still read as directly related — the connector line overrides distance entirely, which is exactly why dependency lines exist: proximity alone could never show "blocked by."',
         pins: [
           { n: 1, xPct: 47, yPct: 29, why: 'Two tasks can be weeks apart on the calendar and still read as directly related.' },
-          { n: 2, xPct: 49, yPct: 42, why: 'the connector line overrides distance entirely, which is exactly why dependency lines exist: proximity alon…' },
+          { n: 2, xPct: 49, yPct: 42, why: 'The connector line overrides distance entirely — proximity alone could never show blocked-by.' },
           { n: 3, xPct: 49, yPct: 46, why: 'Two tasks can be weeks apart on the calendar and still read as directly related.' },
         ],
       },
@@ -1708,7 +1708,7 @@ export const GALLERY: Record<string, GalleryItem[]> = {
         note: 'Compare this to Overflow\'s stepper above: different app, different labels, same trick. A line connecting evenly spaced circles is such a strong, portable convention that users read "multi-step process" instantly, in any product.',
         pins: [
           { n: 1, xPct: 33, yPct: 16, why: 'Compare this to Overflow\'s stepper above: different app, different labels, same trick.' },
-          { n: 2, xPct: 56, yPct: 16, why: 'A line connecting evenly spaced circles is such a strong, portable convention that users read "multi-step p…' },
+          { n: 2, xPct: 56, yPct: 16, why: 'A line connecting evenly spaced circles is such a strong convention that users read multi-step process instantly.' },
           { n: 3, xPct: 64, yPct: 16, why: 'Compare this to Overflow\'s stepper above: different app, different labels, same trick.' },
         ],
       },
@@ -1730,7 +1730,7 @@ export const GALLERY: Record<string, GalleryItem[]> = {
         pins: [
           { n: 1, xPct: 47, yPct: 35, why: 'Every node is the same grey dot.' },
           { n: 2, xPct: 59, yPct: 48, why: 'position and colour give you nothing.' },
-          { n: 3, xPct: 84, yPct: 9, why: 'The lines alone tell you which documents reference which, turning a scatter of 22 identical points into a l…' },
+          { n: 3, xPct: 84, yPct: 9, why: 'The lines alone tell you which documents reference which, turning 22 identical points into a legible map.' },
         ],
       },
     },
@@ -1751,7 +1751,7 @@ export const GALLERY: Record<string, GalleryItem[]> = {
         pins: [
           { n: 1, xPct: 74, yPct: 24, why: 'The plane and the destination pin sit far apart on a busy map full of towns, parks and rivers.' },
           { n: 2, xPct: 53, yPct: 56, why: 'nothing about their appearance links them.' },
-          { n: 3, xPct: 41, yPct: 66, why: 'The single straight line cuts through all that visual noise and says, unambiguously, "these two points are …' },
+          { n: 3, xPct: 41, yPct: 66, why: 'The single straight line cuts through the noise and says unambiguously that these two points are one journey.' },
         ],
       },
     },
@@ -1772,7 +1772,7 @@ export const GALLERY: Record<string, GalleryItem[]> = {
         pins: [
           { n: 1, xPct: 10, yPct: 26, why: 'A dark weight card, a blue-and-white program card, a yellow-and-blue program card.' },
           { n: 2, xPct: 10, yPct: 47, why: 'three unrelated designs.' },
-          { n: 3, xPct: 10, yPct: 72, why: 'The dashed line threading through all of their dates is what tells you they belong to one ordered history r…' },
+          { n: 3, xPct: 10, yPct: 72, why: 'The dashed line through their dates tells you they belong to one ordered history, not a random stack.' },
         ],
       },
     },
@@ -1793,7 +1793,7 @@ export const GALLERY: Record<string, GalleryItem[]> = {
         pins: [
           { n: 1, xPct: 10, yPct: 33, why: 'Five identical radio rows, evenly spaced.' },
           { n: 2, xPct: 10, yPct: 39, why: 'spacing alone can\'t tell you which ones are a set.' },
-          { n: 3, xPct: 10, yPct: 50, why: 'The line does: it breaks cleanly between 12+ and 16+, splitting one list into two connected sub-groups befo…' },
+          { n: 3, xPct: 10, yPct: 50, why: 'The line breaks cleanly between 12+ and 16+, splitting one list into two connected sub-groups before you read a label.' },
         ],
       },
     },

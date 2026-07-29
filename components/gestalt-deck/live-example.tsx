@@ -196,13 +196,15 @@ export function RealImage({ real, compact = false }: { real: RealScreen; compact
             key={pin.n}
             className="absolute -translate-x-1/2 -translate-y-1/2"
             style={{ top: `${pin.yPct}%`, left: `${pin.xPct}%` }}
+            onMouseEnter={() => hasWhy && setActivePin(pin.n)}
+            onMouseLeave={() => hasWhy && setActivePin((v) => (v === pin.n ? null : v))}
           >
             <button
               type="button"
               disabled={!hasWhy}
               onClick={() => hasWhy && setActivePin((v) => (v === pin.n ? null : pin.n))}
-              onMouseEnter={() => hasWhy && setActivePin(pin.n)}
-              onMouseLeave={() => hasWhy && setActivePin((v) => (v === pin.n ? null : v))}
+              onFocus={() => hasWhy && setActivePin(pin.n)}
+              onBlur={() => hasWhy && setActivePin((v) => (v === pin.n ? null : v))}
               aria-expanded={hasWhy ? isActive : undefined}
               aria-label={hasWhy ? `Why pin ${pin.n}: ${pin.why}` : `Pin ${pin.n}`}
               className={

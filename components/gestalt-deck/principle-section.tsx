@@ -141,9 +141,19 @@ export function PrincipleSection({
                       key={d}
                       type="button"
                       role="tab"
+                      id={`device-tab-${p.slug}-${d}`}
                       aria-selected={on}
+                      aria-controls={`device-panel-${p.slug}`}
+                      tabIndex={on ? 0 : -1}
                       disabled={!available}
                       onClick={() => available && setDevice(d)}
+                      onKeyDown={(e) => {
+                        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+                        e.preventDefault()
+                        const other: Device = d === 'web' ? 'mobile' : 'web'
+                        const otherOk = other === 'web' ? hasWeb : hasMobile
+                        if (otherOk) setDevice(other)
+                      }}
                       className="gd-focus rounded-full px-3 py-1 text-[12px] font-semibold capitalize transition-colors disabled:cursor-not-allowed disabled:opacity-40"
                       style={{
                         backgroundColor: on ? 'var(--ochre)' : 'transparent',
@@ -157,16 +167,21 @@ export function PrincipleSection({
               </div>
             </div>
 
-            <div className="mt-4">
+            <div
+              id={`device-panel-${p.slug}`}
+              role="tabpanel"
+              aria-labelledby={`device-tab-${p.slug}-${device}`}
+              className="mt-4"
+            >
               <LiveExample
                 slug={p.slug}
                 label={p.mockLabel}
                 caption={LIVE_CAPTIONS[p.slug] ?? p.mockLabel}
                 device={device}
               />
-            </div>
-            <div className="mt-4">
-              <RealGallery items={gallery} slug={p.slug} device={device} />
+              <div className="mt-4">
+                <RealGallery items={gallery} slug={p.slug} device={device} />
+              </div>
             </div>
           </div>
         )}

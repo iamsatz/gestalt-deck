@@ -164,7 +164,7 @@ function closureShape(broken: boolean, kind: string) {
   }
 }
 
-// A path the eye continues. broken => order scrambled.
+// A path the eye continues. broken => order scrambled only (same stroke).
 function continuationPath(broken: boolean, pts: [number, number][]) {
   const order = broken ? scramble(pts.length) : pts.map((_, i) => i)
   const d = 'M ' + order.map((i) => `${pts[i][0]} ${pts[i][1]}`).join(' L ')
@@ -173,12 +173,11 @@ function continuationPath(broken: boolean, pts: [number, number][]) {
       <path
         d={d}
         fill="none"
-        stroke={broken ? 'var(--bad)' : OCHRE}
+        stroke={OCHRE}
         strokeWidth={5}
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeDasharray={broken ? '3 9' : undefined}
-        style={{ transition: 'stroke 0.4s ease' }}
+        style={{ transition: 'd 0.4s ease' }}
       />
       {pts.map(([x, y], i) => (
         <circle key={i} cx={x} cy={y} r={8} fill={INK} />
@@ -283,11 +282,10 @@ function symmetry(broken: boolean, rowsN: number, axis: 'v' | 'h' = 'v') {
           <path
             d={bottom}
             fill="none"
-            stroke={broken ? MUTED : OCHRE}
+            stroke={OCHRE}
             strokeWidth={6}
             strokeLinecap="round"
             strokeLinejoin="round"
-            style={{ transition: 'stroke 0.4s ease' }}
           />
         </g>
       )
@@ -307,11 +305,10 @@ function symmetry(broken: boolean, rowsN: number, axis: 'v' | 'h' = 'v') {
         <path
           d={right}
           fill="none"
-          stroke={broken ? MUTED : OCHRE}
+          stroke={OCHRE}
           strokeWidth={6}
           strokeLinecap="round"
           strokeLinejoin="round"
-          style={{ transition: 'stroke 0.4s ease' }}
         />
       </g>
     )
@@ -457,7 +454,7 @@ const commonFatePrompts = [
   'Selected rows drag as one',
   'Cards slide in together',
   'Parallel CTAs lift as a set',
-  'Hovered items light up together',
+  'Hovered rows slide as one',
 ]
 
 const figureGroundKinds = ['vase', 'circle', 'square', 'triangle', 'circle']
@@ -534,7 +531,7 @@ const closureLearn = [
 const continuationLearn = [
   'Your eye rides the curve of the card rail and expects more just past the clip.',
   'The timeline spine pulls you top to bottom — one continuous path, not four separate events.',
-  'The stepper line orders the dots into one journey. Break it and they become lonely circles.',
+  'The stepper line orders the dots into one journey. Break it and they become lonely circles. (The glue is also connectedness — continuation is the path your eye rides.)',
   'A chart line with a dip still reads as one trend — the eye smooths the path.',
   'Breadcrumb chevrons make a single path across the bar; remove the links and the crumbs scatter.',
 ]
@@ -543,7 +540,7 @@ const commonFateLearn = [
   'Selected rows that drag together feel like one bundle — shared motion is the glue.',
   'Cards that slide in as a set read as one arriving group, not four unrelated tiles.',
   'Parallel CTAs that lift together feel like one action set. Stop the motion and they split.',
-  'Items that light up together on hover read as one related group, even without moving far.',
+  'Hovered rows that slide together read as one related group — shared motion, not just a colour flash.',
 ]
 
 const figureGroundLearn = [

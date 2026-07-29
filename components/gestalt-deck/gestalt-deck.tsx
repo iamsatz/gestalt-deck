@@ -59,7 +59,7 @@ export function GestaltDeck() {
         <header>
           <Link
             href="/"
-            className="gd-focus inline-flex items-center gap-1 text-[13px] font-semibold"
+            className="gd-focus inline-flex min-h-11 items-center gap-1 py-2 text-[13px] font-semibold"
             style={{ color: 'var(--muted)' }}
           >
             ← All courses
@@ -126,8 +126,17 @@ export function GestaltDeck() {
                   key={t}
                   type="button"
                   role="tab"
+                  id={`course-tab-${t}`}
                   aria-selected={on}
+                  aria-controls={`course-panel-${t}`}
+                  tabIndex={on ? 0 : -1}
                   onClick={() => setTab(t)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                      e.preventDefault()
+                      setTab(t === 'learn' ? 'teardowns' : 'learn')
+                    }
+                  }}
                   className="gd-focus rounded-full px-5 py-2 text-[13px] font-semibold transition-colors"
                   style={{
                     backgroundColor: on ? 'var(--ink)' : 'transparent',
@@ -152,7 +161,7 @@ export function GestaltDeck() {
                     <button
                       type="button"
                       onClick={resetEverything}
-                      className="gd-focus text-[12px] font-semibold underline-offset-2 hover:underline"
+                      className="gd-focus inline-flex min-h-11 items-center px-1 text-[12px] font-semibold underline-offset-2 hover:underline"
                       style={{ color: 'var(--muted)' }}
                     >
                       Reset progress
@@ -178,7 +187,11 @@ export function GestaltDeck() {
         </header>
 
         {tab === 'learn' ? (
-          <>
+          <div
+            role="tabpanel"
+            id="course-panel-learn"
+            aria-labelledby="course-tab-learn"
+          >
             {/* sections */}
             {principles.map((p) => (
               <PrincipleSection
@@ -214,9 +227,14 @@ export function GestaltDeck() {
                 <TutorChat />
               </div>
             </section>
-          </>
+          </div>
         ) : (
-          <div className="mt-10">
+          <div
+            role="tabpanel"
+            id="course-panel-teardowns"
+            aria-labelledby="course-tab-teardowns"
+            className="mt-10"
+          >
             <Teardowns onOpenPrinciple={openPrinciple} />
           </div>
         )}

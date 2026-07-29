@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { answerLocally } from '@/lib/local-tutor'
 
 const SUGGESTIONS = [
@@ -17,7 +17,14 @@ export function TutorChat() {
   const [input, setInput] = useState('')
   const [thinking, setThinking] = useState(false)
   const idRef = useRef(0)
+  const replyTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const nextId = () => String(++idRef.current)
+
+  useEffect(() => {
+    return () => {
+      if (replyTimer.current) clearTimeout(replyTimer.current)
+    }
+  }, [])
 
   function submit(text: string) {
     const trimmed = text.trim()
@@ -29,10 +36,12 @@ export function TutorChat() {
 
     // Small artificial delay so the reply doesn't feel like it's just appearing —
     // there's no network round trip here, this is answered entirely on-device.
-    setTimeout(() => {
+    if (replyTimer.current) clearTimeout(replyTimer.current)
+    replyTimer.current = setTimeout(() => {
       const answer = answerLocally(trimmed)
       setMessages((prev) => [...prev, { id: nextId(), role: 'assistant', text: answer }])
       setThinking(false)
+      replyTimer.current = null
     }, 350)
   }
 

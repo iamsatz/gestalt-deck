@@ -326,10 +326,10 @@ export const CASE_STUDIES: CaseStudy[] = [
         pin: { xPct: 50, yPct: 50 },
       },
       {
-        slug: 'common-fate',
+        slug: 'similarity',
         rating: 'good',
         note:
-          'The rainbow dots ring the mascot in one shared circular sweep, so they read as a single orbiting halo — one celebratory object — rather than a scatter of loose dots.',
+          'The rainbow dots match in size and sit on one circular path — similarity (and a continuous ring) make the halo, not shared motion. True common fate would need them moving together.',
         pin: { xPct: 45, yPct: 20 },
       },
       {

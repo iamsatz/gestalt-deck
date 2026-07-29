@@ -723,18 +723,18 @@ function continuationCarousel(broken: boolean, points: [number, number][]) {
 }
 
 function continuationTimeline(broken: boolean) {
+  // Single variable: remove the connecting spine only — order stays intact.
   const rowH = 28
   const ys = [SAFE.y + 18, SAFE.y + 54, SAFE.y + 90, SAFE.y + 126]
-  const order = broken ? [0, 2, 1, 3] : [0, 1, 2, 3]
   const cx = SAFE.x + 48
   return (
     <g>
       {!broken && <line x1={cx} y1={ys[0]} x2={cx} y2={ys[3]} stroke={cue} strokeWidth={2.5} />}
-      {order.map((oi, i) => (
+      {ys.map((y, i) => (
         <g key={i}>
-          <circle cx={cx} cy={ys[i]} r={6} fill={i === 0 ? cue : paper} stroke={cue} strokeWidth={2} />
-          <rect x={SAFE.x + 68} y={ys[i] - rowH / 2} width={180} height={rowH} rx={6} fill={paper} stroke={chrome} />
-          <rect x={SAFE.x + 68 + PAD.chrome} y={ys[i] - 3} width={100} height={6} rx={3} fill={muted} />
+          <circle cx={cx} cy={y} r={6} fill={i === 0 ? cue : paper} stroke={cue} strokeWidth={2} />
+          <rect x={SAFE.x + 68} y={y - rowH / 2} width={180} height={rowH} rx={6} fill={paper} stroke={chrome} />
+          <rect x={SAFE.x + 68 + PAD.chrome} y={y - 3} width={100} height={6} rx={3} fill={muted} />
         </g>
       ))}
     </g>
@@ -761,6 +761,7 @@ function continuationStepper(broken: boolean) {
 }
 
 function continuationChart(broken: boolean, points: [number, number][]) {
+  // Single variable: scramble vertex order only — same stroke weight and color.
   const pts = points.slice(0, 5)
   const order = broken ? [0, 2, 1, 4, 3] : [0, 1, 2, 3, 4]
   const plotX = SAFE.x + PAD.chrome
@@ -779,12 +780,10 @@ function continuationChart(broken: boolean, points: [number, number][]) {
       <path
         d={d}
         fill="none"
-        stroke={broken ? muted : cue}
+        stroke={cue}
         strokeWidth={3}
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeDasharray={broken ? '3 8' : undefined}
-        style={{ transition: 'stroke 0.4s ease' }}
       />
       {mapped.map(([x, y], i) => (
         <circle key={i} cx={x} cy={y} r={4} fill={ink} />
@@ -849,32 +848,31 @@ function continuation(broken: boolean = false, demoIndex: number = 0) {
 /* ---------- 05 Common Fate — 4 distinct UI patterns ---------- */
 
 function commonFateSelect(broken: boolean) {
+  // Common fate = shared motion. Highlight stays; only the drift toggles.
   const rowH = 32
-  const row = (y: number, chosenWhenIntact: boolean) => {
-    const chosen = chosenWhenIntact && !broken
+  const row = (y: number, moves: boolean, key: number) => {
+    const dx = moves && !broken ? 10 : 0
     const x = SAFE.x + PAD.chrome
     const w = SAFE.w - 2 * PAD.chrome
     return (
-      <g>
+      <g key={key} style={{ transform: `translateX(${dx}px)`, transition: 'transform 0.5s ease' }}>
         <rect
           x={x}
           y={y}
           width={w}
           height={rowH}
           rx={5}
-          fill={chosen ? chromeFill : paper}
-          stroke={chosen ? cue : chrome}
-          style={{ transition: 'fill 0.4s ease, stroke 0.4s ease' }}
+          fill={moves ? chromeFill : paper}
+          stroke={moves ? cue : chrome}
         />
-        <circle cx={x + PAD.chrome + 6} cy={y + rowH / 2} r={6} fill={chosen ? cue : chrome} style={{ transition: 'fill 0.4s ease' }} />
+        <circle cx={x + PAD.chrome + 6} cy={y + rowH / 2} r={6} fill={moves ? cue : chrome} />
         <rect
           x={x + PAD.chrome + 22}
           y={y + (rowH - 7) / 2}
           width={100}
           height={7}
           rx={3.5}
-          fill={chosen ? ink : muted}
-          style={{ transition: 'fill 0.4s ease' }}
+          fill={moves ? ink : muted}
         />
       </g>
     )
@@ -884,11 +882,11 @@ function commonFateSelect(broken: boolean) {
   const top = SAFE.y + Math.max(0, (SAFE.h - blockH) / 2)
   return (
     <g>
-      {row(top, true)}
-      {row(top + rowH + gap, true)}
-      {row(top + 2 * (rowH + gap), true)}
-      {row(top + 3 * (rowH + gap), false)}
-      {row(top + 4 * (rowH + gap), false)}
+      {row(top, true, 0)}
+      {row(top + rowH + gap, true, 1)}
+      {row(top + 2 * (rowH + gap), true, 2)}
+      {row(top + 3 * (rowH + gap), false, 3)}
+      {row(top + 4 * (rowH + gap), false, 4)}
     </g>
   )
 }
@@ -912,10 +910,10 @@ function commonFateCards(broken: boolean) {
   }
   return (
     <g>
-      <clipPath id="fate-cards-clip">
+      <clipPath id="gd-fate-cards-clip">
         <rect x={SAFE.x} y={SAFE.y} width={SAFE.w} height={SAFE.h} />
       </clipPath>
-      <g clipPath="url(#fate-cards-clip)">
+      <g clipPath="url(#gd-fate-cards-clip)">
         {card(origin, true)}
         {card(origin + cardW + gap, true)}
         {card(origin + 2 * (cardW + gap), false)}
@@ -968,22 +966,22 @@ function commonFateCtas(broken: boolean) {
 }
 
 function commonFateHover(broken: boolean) {
+  // Shared motion only — hot rows keep the same chrome; drift toggles with the cue.
   const rowH = 36
-  const item = (y: number, hot: boolean) => {
-    const on = hot && !broken
+  const item = (y: number, hot: boolean, key: number) => {
+    const dx = hot && !broken ? 10 : 0
     const x = SAFE.x + PAD.chrome
     const w = SAFE.w - 2 * PAD.chrome
     return (
-      <g>
+      <g key={key} style={{ transform: `translateX(${dx}px)`, transition: 'transform 0.45s ease' }}>
         <rect
           x={x}
           y={y}
           width={w}
           height={rowH}
           rx={6}
-          fill={on ? chromeFill : paper}
-          stroke={on ? cue : chrome}
-          style={{ transition: 'fill 0.4s ease, stroke 0.4s ease' }}
+          fill={hot ? chromeFill : paper}
+          stroke={hot ? cue : chrome}
         />
         <rect
           x={x + PAD.chrome}
@@ -991,8 +989,7 @@ function commonFateHover(broken: boolean) {
           width={120}
           height={7}
           rx={3.5}
-          fill={on ? ink : muted}
-          style={{ transition: 'fill 0.4s ease' }}
+          fill={hot ? ink : muted}
         />
         <rect
           x={x + w - PAD.chrome - 24}
@@ -1000,8 +997,7 @@ function commonFateHover(broken: boolean) {
           width={24}
           height={12}
           rx={4}
-          fill={on ? cue : chrome}
-          style={{ transition: 'fill 0.4s ease' }}
+          fill={hot ? cue : chrome}
         />
       </g>
     )
@@ -1011,10 +1007,10 @@ function commonFateHover(broken: boolean) {
   const top = SAFE.y + Math.max(0, (SAFE.h - blockH) / 2)
   return (
     <g>
-      {item(top, true)}
-      {item(top + rowH + gap, true)}
-      {item(top + 2 * (rowH + gap), true)}
-      {item(top + 3 * (rowH + gap), false)}
+      {item(top, true, 0)}
+      {item(top + rowH + gap, true, 1)}
+      {item(top + 2 * (rowH + gap), true, 2)}
+      {item(top + 3 * (rowH + gap), false, 3)}
     </g>
   )
 }
@@ -1059,10 +1055,11 @@ function figureGroundModal(broken: boolean) {
 }
 
 function figureGroundSheet(broken: boolean) {
+  // Single variable: scrim (ground dimming) only — sheet stays raised.
   const sheetX = SAFE.x + PAD.chrome
   const sheetW = SAFE.w - 2 * PAD.chrome
-  const sheetY = broken ? SAFE.y + 100 : SAFE.y + 52
-  const sheetH = broken ? 52 : 100
+  const sheetY = SAFE.y + 52
+  const sheetH = 100
   return (
     <g>
       <rect x={SAFE.x} y={SAFE.y} width={SAFE.w} height={SAFE.h} rx={S.radius} fill={chromeFill} />
@@ -1077,39 +1074,15 @@ function figureGroundSheet(broken: boolean) {
         opacity={broken ? 0 : 0.35}
         style={{ transition: 'opacity 0.4s ease' }}
       />
-      <rect
-        x={sheetX}
-        y={sheetY}
-        width={sheetW}
-        height={sheetH}
-        rx={12}
-        fill={paper}
-        stroke={chrome}
-        style={{ transition: 'y 0.4s ease, height 0.4s ease' }}
-      />
-      <rect
-        x={SAFE.x + SAFE.w / 2 - 16}
-        y={sheetY + PAD.chrome - 4}
-        width={32}
-        height={4}
-        rx={2}
-        fill={chrome}
-        style={{ transition: 'y 0.4s ease' }}
-      />
-      <rect
-        x={sheetX + PAD.chrome}
-        y={sheetY + PAD.chrome + 8}
-        width={100}
-        height={8}
-        rx={4}
-        fill={ink}
-        style={{ transition: 'y 0.4s ease' }}
-      />
+      <rect x={sheetX} y={sheetY} width={sheetW} height={sheetH} rx={12} fill={paper} stroke={chrome} />
+      <rect x={SAFE.x + SAFE.w / 2 - 16} y={sheetY + PAD.chrome - 4} width={32} height={4} rx={2} fill={chrome} />
+      <rect x={sheetX + PAD.chrome} y={sheetY + PAD.chrome + 8} width={100} height={8} rx={4} fill={ink} />
     </g>
   )
 }
 
 function figureGroundToast(broken: boolean) {
+  // Single variable: contrast stroke vs ground — position stays put.
   return (
     <g>
       <rect x={SAFE.x} y={SAFE.y} width={SAFE.w} height={SAFE.h} rx={S.radius} fill={chromeFill} stroke={chrome} />
@@ -1118,21 +1091,22 @@ function figureGroundToast(broken: boolean) {
       <rect x={SAFE.x + 16} y={SAFE.y + 48} width={180} height={5} rx={2.5} fill={chrome} />
       <rect
         x={SAFE.x + 48}
-        y={broken ? SAFE.y + 110 : SAFE.y + 96}
+        y={SAFE.y + 96}
         width={196}
         height={40}
         rx={10}
         fill={paper}
         stroke={broken ? chrome : cue}
         strokeWidth={broken ? 1 : 2}
-        style={{ transition: 'y 0.4s ease, stroke 0.4s ease' }}
+        style={{ transition: 'stroke 0.4s ease' }}
       />
-      <rect x={SAFE.x + 64} y={broken ? SAFE.y + 124 : SAFE.y + 110} width={120} height={7} rx={3.5} fill={ink} style={{ transition: 'y 0.4s ease' }} />
+      <rect x={SAFE.x + 64} y={SAFE.y + 110} width={120} height={7} rx={3.5} fill={ink} />
     </g>
   )
 }
 
 function figureGroundFab(broken: boolean) {
+  // Single variable: fill contrast only — size stays fixed.
   return (
     <g>
       <rect x={SAFE.x} y={SAFE.y} width={SAFE.w} height={SAFE.h} rx={S.radius} fill={chromeFill} stroke={chrome} />
@@ -1145,22 +1119,22 @@ function figureGroundFab(broken: boolean) {
       <circle
         cx={SAFE.x + SAFE.w - 36}
         cy={SAFE.y + SAFE.h - 36}
-        r={broken ? 14 : 20}
+        r={20}
         fill={broken ? chrome : cue}
-        style={{ transition: 'r 0.4s ease, fill 0.4s ease' }}
+        style={{ transition: 'fill 0.4s ease' }}
       />
       <path
         d={`M ${SAFE.x + SAFE.w - 36} ${SAFE.y + SAFE.h - 44} v 16 M ${SAFE.x + SAFE.w - 44} ${SAFE.y + SAFE.h - 36} h 16`}
         stroke={paper}
         strokeWidth={2.5}
         strokeLinecap="round"
-        opacity={broken ? 0.4 : 1}
       />
     </g>
   )
 }
 
 function figureGroundCard(broken: boolean) {
+  // Single variable: elevation shadow only — geometry stays fixed.
   return (
     <g>
       <rect x={SAFE.x} y={SAFE.y} width={SAFE.w} height={SAFE.h} rx={S.radius} fill={chromeFill} />
@@ -1173,11 +1147,10 @@ function figureGroundCard(broken: boolean) {
         height={90}
         rx={10}
         fill={paper}
-        stroke={broken ? chrome : cue}
-        strokeWidth={broken ? 1 : 2}
+        stroke={chrome}
         style={{
           filter: broken ? undefined : 'drop-shadow(0 6px 12px rgba(0,0,0,0.12))',
-          transition: 'stroke 0.4s ease',
+          transition: 'filter 0.4s ease',
         }}
       />
       <rect x={SAFE.x + 56} y={SAFE.y + 60} width={90} height={8} rx={4} fill={ink} />
@@ -1205,10 +1178,23 @@ function figureGround(broken: boolean = false, demoIndex: number = 0) {
 /* ---------- 07 Symmetry — 4 distinct UI patterns ---------- */
 
 function symmetrySplit(broken: boolean, rowsN: number) {
-  const panel = (x: number, w: number, h: number, y: number) => {
-    const lines = Array.from({ length: Math.min(rowsN, 3) }, (_, i) => (
-      <rect key={i} x={x + 14} y={y + 40 + i * 14} width={(w - 28) * (i === 2 ? 0.65 : 1)} height={6} rx={3} fill={i === 0 ? muted : chrome} />
-    ))
+  // Single variable: inner content mirror only — both panels keep same outer size.
+  const panel = (x: number, w: number, h: number, y: number, mirrored: boolean) => {
+    const n = Math.min(rowsN, 3)
+    const lines = Array.from({ length: n }, (_, i) => {
+      const frac = mirrored ? (i === 2 ? 0.65 : 1) : i === 0 ? 0.4 : i === 1 ? 0.85 : 0.55
+      return (
+        <rect
+          key={i}
+          x={x + 14}
+          y={y + 40 + i * 14}
+          width={(w - 28) * frac}
+          height={6}
+          rx={3}
+          fill={i === 0 ? muted : chrome}
+        />
+      )
+    })
     return (
       <g>
         <rect x={x} y={y} width={w} height={h} rx={S.radius} fill={paper} stroke={chrome} />
@@ -1222,8 +1208,8 @@ function symmetrySplit(broken: boolean, rowsN: number) {
   const w = 110
   return (
     <g>
-      {panel(SAFE.x + 20, w, h, y)}
-      {broken ? panel(SAFE.x + 170, 88, 72, y + 14) : panel(SAFE.x + 162, w, h, y)}
+      {panel(SAFE.x + 20, w, h, y, true)}
+      {panel(SAFE.x + 162, w, h, y, !broken)}
       <line
         x1={SAFE.x + SAFE.w / 2}
         y1={SAFE.y + 8}

@@ -8,8 +8,12 @@ function storageKey(courseSlug: string) {
 
 function load(courseSlug: string): Set<string> {
   try {
+    if (typeof window === 'undefined') return new Set()
     const raw = localStorage.getItem(storageKey(courseSlug))
-    return raw ? new Set(JSON.parse(raw)) : new Set()
+    if (!raw) return new Set()
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed) || !parsed.every((s) => typeof s === 'string')) return new Set()
+    return new Set(parsed)
   } catch {
     return new Set()
   }
@@ -24,7 +28,8 @@ function save(courseSlug: string, completed: Set<string>) {
 }
 
 export function useCourseProgress(courseSlug: string, lessonSlugs: string[]) {
-  const [completed, setCompleted] = useState<Set<string>>(() => new Set())
+  // Lazy-init from localStorage so the bar doesn't flash 0/N on every visit.
+  const [completed, setCompleted] = useState<Set<string>>(() => load(courseSlug))
 
   useEffect(() => {
     setCompleted(load(courseSlug))
@@ -70,6 +75,9 @@ export function useCourseProgress(courseSlug: string, lessonSlugs: string[]) {
 
 /** Read-only snapshot for places that just need a percentage (e.g. catalog cards). */
 export function readCourseProgress(courseSlug: string, lessonSlugs: string[]) {
+  if (typeof window === 'undefined') {
+    return { done: 0, total: lessonSlugs.length, percent: 0 }
+  }
   const completed = load(courseSlug)
   const total = lessonSlugs.length
   const done = lessonSlugs.filter((s) => completed.has(s)).length

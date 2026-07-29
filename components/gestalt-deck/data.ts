@@ -357,7 +357,7 @@ export const principles: Principle[] = [
       'Notifications stacking with one motion',
       'Cards reordering with the same animation',
       'A shimmer sweeping across a skeleton',
-      'Selected files highlighting as a set',
+      'Selected rows sliding together when dragged',
       'Toggles animating on together',
     ],
   },
@@ -517,7 +517,7 @@ export const principles: Principle[] = [
         label: 'Less confidently — the border mattered',
         correct: true,
         explain:
-          'Common region is often the strongest single cue on a page, stronger than proximity alone.',
+          'A shared boundary often overrides proximity alone — though a connecting line (connectedness) is still the strongest glue overall.',
       },
       {
         label: 'No difference at all',

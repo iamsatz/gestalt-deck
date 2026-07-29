@@ -205,7 +205,14 @@ export const QUIZZES: Record<string, QuizItem[]> = {
     {
       q: 'A stepper’s connecting line makes dots read as…',
       visual: vis('mock', 'continuation', 2),
-      options: [no('Separate steps', 'The line unifies them.'), ok('One ordered path', 'Continuation orders them.'), no('A decoration', 'It carries meaning.')],
+      options: [
+        no('Separate steps', 'The line unifies them.'),
+        ok(
+          'One ordered path',
+          'The line binds the steps (connectedness) and your eye rides that path in sequence (continuation).',
+        ),
+        no('A decoration', 'It carries meaning.'),
+      ],
     },
     {
       q: 'Which layout best guides the eye downward?',
@@ -419,8 +426,12 @@ export const QUIZZES: Record<string, QuizItem[]> = {
       options: [no('Part of the page flow', 'The block sets it apart.'), ok('A distinct zone', 'Shared background groups it.'), no('Hidden', 'It stands out.')],
     },
     {
-      q: 'Which is often the strongest single grouping cue?',
-      options: [ok('Common region', 'A boundary is decisive.'), no('Proximity', 'Region can beat it.'), no('Similarity', 'Region often wins.')],
+      q: 'Which cue often beats proximity alone on a crowded page?',
+      options: [
+        ok('Common region', 'A shared boundary frequently overrides spacing.'),
+        no('Similarity', 'Colour helps, but a fence is often stronger than distance.'),
+        no('Closure', 'Closure completes shapes — it does not override spacing like a boundary does.'),
+      ],
     },
     {
       q: 'A highlighted table row groups its cells via…',
