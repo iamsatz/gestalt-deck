@@ -130,8 +130,13 @@ export function LiveExample({
 }
 
 /* A real screenshot plus its numbered pin markers, pointing at exactly
-   which groups in *this specific* screen demonstrate the principle. */
+   which groups in *this specific* screen demonstrate the principle.
+   Pins with a `why` are tappable/hoverable — they pop a short caption
+   right there instead of making you read one paragraph for the whole
+   image and guess which sentence matches which number. */
 export function RealImage({ real, compact = false }: { real: RealScreen; compact?: boolean }) {
+  const [activePin, setActivePin] = useState<number | null>(null)
+
   return (
     <div className="relative h-full w-full">
       <Image
@@ -141,27 +146,59 @@ export function RealImage({ real, compact = false }: { real: RealScreen; compact
         height={real.height}
         className="h-full w-full object-cover"
       />
-      {real.pins?.map((pin) => (
-        <span
-          key={pin.n}
-          aria-hidden
-          className={
-            compact
-              ? 'absolute flex h-4 w-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-[8px] font-bold'
-              : 'absolute flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-[11px] font-bold'
-          }
-          style={{
-            top: `${pin.yPct}%`,
-            left: `${pin.xPct}%`,
-            background: 'var(--paper)',
-            border: `${compact ? 1.5 : 2}px solid var(--ochre)`,
-            color: 'var(--ochre)',
-            boxShadow: '0 1px 4px rgba(0,0,0,0.25)',
-          }}
-        >
-          {pin.n}
-        </span>
-      ))}
+      {real.pins?.map((pin) => {
+        const hasWhy = Boolean(pin.why)
+        const isActive = activePin === pin.n
+        const flipUp = pin.yPct > 60
+        return (
+          <span
+            key={pin.n}
+            className="absolute -translate-x-1/2 -translate-y-1/2"
+            style={{ top: `${pin.yPct}%`, left: `${pin.xPct}%` }}
+          >
+            <button
+              type="button"
+              disabled={!hasWhy}
+              onClick={() => hasWhy && setActivePin((v) => (v === pin.n ? null : pin.n))}
+              onMouseEnter={() => hasWhy && setActivePin(pin.n)}
+              onMouseLeave={() => hasWhy && setActivePin((v) => (v === pin.n ? null : v))}
+              aria-expanded={hasWhy ? isActive : undefined}
+              aria-label={hasWhy ? `Why pin ${pin.n}: ${pin.why}` : `Pin ${pin.n}`}
+              className={
+                (compact
+                  ? 'flex h-4 w-4 items-center justify-center text-[8px] '
+                  : 'flex h-6 w-6 items-center justify-center text-[11px] ') +
+                'gd-focus rounded-full font-bold transition-transform ' +
+                (hasWhy ? 'cursor-pointer hover:scale-110' : 'cursor-default')
+              }
+              style={{
+                background: isActive ? 'var(--mark)' : 'var(--paper)',
+                border: `${compact ? 1.5 : 2}px solid var(--mark)`,
+                color: isActive ? 'var(--paper)' : 'var(--mark)',
+                boxShadow: '0 1px 4px rgba(0,0,0,0.25)',
+              }}
+            >
+              {pin.n}
+            </button>
+            {hasWhy && isActive && (
+              <span
+                role="tooltip"
+                className="absolute z-10 block w-max max-w-[200px] rounded-lg border px-2.5 py-1.5 text-left text-[11px] font-medium leading-snug shadow-md"
+                style={{
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                  ...(flipUp ? { bottom: 'calc(100% + 8px)' } : { top: 'calc(100% + 8px)' }),
+                  backgroundColor: 'var(--ink)',
+                  borderColor: 'var(--ink)',
+                  color: 'var(--paper)',
+                }}
+              >
+                {pin.why}
+              </span>
+            )}
+          </span>
+        )
+      })}
     </div>
   )
 }
@@ -225,7 +262,7 @@ function PhoneFrame({ children }: { children: React.ReactNode }) {
 /* Bezel only, no synthetic status bar — the real screenshot already has its
    own, so we don't want to draw a second one on top of it. Aspect ratio is
    computed from the actual image so any screenshot's proportions fit. */
-function RealPhoneFrame({ children, ratio }: { children: React.ReactNode; ratio: number }) {
+export function RealPhoneFrame({ children, ratio }: { children: React.ReactNode; ratio: number }) {
   return (
     <div
       className="w-full max-w-[260px] overflow-hidden rounded-[2rem] border-[6px] shadow-md"
@@ -243,14 +280,17 @@ export function RealBrowserFrame({
   children,
   ratio,
   domain = 'example.com',
+  maxWidthClass = 'max-w-xl',
 }: {
   children: React.ReactNode
   ratio: number
   domain?: string
+  /** Override the frame's cap width — e.g. 'max-w-3xl' for a larger preview. */
+  maxWidthClass?: string
 }) {
   return (
     <div
-      className="w-full max-w-xl overflow-hidden rounded-xl border shadow-sm"
+      className={`w-full ${maxWidthClass} overflow-hidden rounded-xl border shadow-sm`}
       style={{ borderColor: 'var(--line)', backgroundColor: 'var(--paper)' }}
     >
       <div

@@ -4,8 +4,9 @@ import { useState } from 'react'
 
 /* ============================================================
    Parameterized interactive examples.
-   Each principle exposes 10 variants. A variant renders SVG
-   children given `broken` (true = grouping cue removed).
+   Each principle exposes a small set of *distinct* variants —
+   length matches the unique UI mock applications, not a padded 10.
+   A variant renders SVG children given `broken` (cue removed).
    ============================================================ */
 
 export type Variant = {
@@ -14,7 +15,7 @@ export type Variant = {
   build: (broken: boolean) => React.ReactNode
 }
 
-const VB = '0 0 340 160'
+const VB = '0 0 340 200'
 
 const INK = 'var(--ink)'
 const OCHRE = 'var(--ochre)'
@@ -23,11 +24,13 @@ const MUTED = 'var(--muted)'
 
 /* ---------- helpers ---------- */
 
-// Row of dots split into groups. broken => even spacing.
-function proximityRow(groupSizes: number[], broken: boolean, y = 80, vertical = false) {
+// Row of dots split into groups. broken => even spacing. Gap sizes are
+// computed from the available span so the pattern always fits inside the
+// viewBox — a fixed pixel gap overflowed tall vertical layouts with 7-8 dots.
+function proximityRow(groupSizes: number[], broken: boolean, y = 100, vertical = false) {
   const total = groupSizes.reduce((a, b) => a + b, 0)
-  const span = vertical ? 130 : 300
-  const start = vertical ? 20 : 20
+  const span = vertical ? 140 : 280
+  const start = vertical ? 30 : 30
   const nodes: React.ReactNode[] = []
   if (broken) {
     for (let i = 0; i < total; i++) {
@@ -46,8 +49,12 @@ function proximityRow(groupSizes: number[], broken: boolean, y = 80, vertical = 
     }
     return nodes
   }
-  const gap = 22
-  const groupGap = 46
+  // groupGap is 2x gap; solve for gap so the last dot lands exactly at
+  // start + span regardless of dot count or orientation.
+  const numGroups = groupSizes.length
+  const totalUnits = total - 1 + (numGroups - 1)
+  const gap = span / Math.max(1, totalUnits)
+  const groupGap = gap * 2
   let x = start
   let idx = 0
   groupSizes.forEach((size, gi) => {
@@ -72,17 +79,19 @@ function proximityRow(groupSizes: number[], broken: boolean, y = 80, vertical = 
 }
 
 // Grid where a trait encodes columns/rows. broken => trait removed.
+// axis 'row' marks alternating rows instead of alternating columns —
+// similarity groups whichever axis shares the trait, not just columns.
 function similarityGrid(
   broken: boolean,
-  opts: { cols: number; rows: number; by: 'colour' | 'size' | 'fillMode' },
+  opts: { cols: number; rows: number; by: 'colour' | 'size' | 'fillMode'; axis?: 'col' | 'row' },
 ) {
-  const { cols, rows, by } = opts
+  const { cols, rows, by, axis = 'col' } = opts
   const nodes: React.ReactNode[] = []
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       const x = 40 + c * ((260) / (cols - 1 || 1))
-      const y = 30 + r * ((100) / (rows - 1 || 1))
-      const grouped = c % 2 === 1
+      const y = 40 + r * ((120) / (rows - 1 || 1))
+      const grouped = axis === 'row' ? r % 2 === 1 : c % 2 === 1
       const on = !broken && grouped
       const fill = by === 'colour' ? (on ? OCHRE : INK) : INK
       const rad = by === 'size' ? (on ? 11 : 6) : 8
@@ -127,31 +136,31 @@ function closureShape(broken: boolean, kind: string) {
   }
   switch (kind) {
     case 'square':
-      return <rect x={120} y={30} width={100} height={100} rx={6} {...common} />
+      return <rect x={120} y={50} width={100} height={100} rx={6} {...common} />
     case 'triangle':
-      return <path d="M 170 26 L 232 132 L 108 132 Z" {...common} />
+      return <path d="M 170 46 L 232 152 L 108 152 Z" {...common} />
     case 'diamond':
-      return <path d="M 170 24 L 236 80 L 170 136 L 104 80 Z" {...common} />
+      return <path d="M 170 44 L 236 100 L 170 156 L 104 100 Z" {...common} />
     case 'pill':
-      return <rect x={90} y={52} width={160} height={56} rx={28} {...common} />
+      return <rect x={90} y={72} width={160} height={56} rx={28} {...common} />
     case 'heart':
       return (
         <path
-          d="M 170 128 C 120 92 108 66 128 50 C 146 36 170 56 170 66 C 170 56 194 36 212 50 C 232 66 220 92 170 128 Z"
+          d="M 170 148 C 120 112 108 86 128 70 C 146 56 170 76 170 86 C 170 76 194 56 212 70 C 232 86 220 112 170 148 Z"
           {...common}
         />
       )
     case 'star':
       return (
         <path
-          d="M170 26 L188 70 L236 74 L199 104 L211 150 L170 124 L129 150 L141 104 L104 74 L152 70 Z"
+          d="M170 46 L188 90 L236 94 L199 124 L211 170 L170 144 L129 170 L141 124 L104 94 L152 90 Z"
           {...common}
         />
       )
     case 'hex':
-      return <path d="M170 26 L224 58 L224 122 L170 154 L116 122 L116 58 Z" {...common} />
+      return <path d="M170 46 L224 78 L224 142 L170 174 L116 142 L116 78 Z" {...common} />
     default: // circle
-      return <circle cx={170} cy={80} r={54} {...common} />
+      return <circle cx={170} cy={100} r={48} {...common} />
   }
 }
 
@@ -191,15 +200,15 @@ function scramble(n: number) {
 function commonFate(broken: boolean, dir: { dx: number; dy: number }, flockN: number) {
   const flock: [number, number][] = Array.from({ length: flockN }, (_, i) => [
     60 + (i % 3) * 26,
-    50 + Math.floor(i / 3) * 30,
+    60 + Math.floor(i / 3) * 30,
   ])
   const others: [number, number][] = [
-    [210, 44],
-    [268, 92],
-    [300, 48],
-    [244, 140],
-    [200, 120],
-    [300, 132],
+    [210, 54],
+    [268, 102],
+    [300, 58],
+    [244, 150],
+    [200, 130],
+    [300, 142],
   ]
   return (
     <>
@@ -234,30 +243,57 @@ function figureGround(broken: boolean, kind: string) {
   const fg = broken ? WASH2 : INK
   const shape =
     kind === 'circle'
-      ? <circle cx={170} cy={80} r={46} fill={fg} style={{ transition: 'fill 0.4s ease' }} />
+      ? <circle cx={170} cy={100} r={46} fill={fg} style={{ transition: 'fill 0.4s ease' }} />
       : kind === 'square'
-        ? <rect x={124} y={34} width={92} height={92} rx={8} fill={fg} style={{ transition: 'fill 0.4s ease' }} />
+        ? <rect x={124} y={54} width={92} height={92} rx={8} fill={fg} style={{ transition: 'fill 0.4s ease' }} />
         : kind === 'triangle'
-          ? <path d="M 170 30 L 226 128 L 114 128 Z" fill={fg} style={{ transition: 'fill 0.4s ease' }} />
+          ? <path d="M 170 50 L 226 148 L 114 148 Z" fill={fg} style={{ transition: 'fill 0.4s ease' }} />
           : (
             <path
-              d="M 140 30 L 200 30 L 200 40 C 200 60 182 64 181 82 C 180 100 198 114 198 122 L 142 122 C 142 114 160 100 159 82 C 158 64 140 60 140 40 Z"
+              d="M 140 50 L 200 50 L 200 60 C 200 80 182 84 181 102 C 180 120 198 134 198 142 L 142 142 C 142 134 160 120 159 102 C 158 84 140 80 140 60 Z"
               fill={fg}
               style={{ transition: 'fill 0.4s ease' }}
             />
           )
   return (
     <>
-      <rect x={80} y={20} width={180} height={120} rx={8} fill={bg} style={{ transition: 'fill 0.4s ease' }} />
+      <rect x={80} y={40} width={180} height={120} rx={8} fill={bg} style={{ transition: 'fill 0.4s ease' }} />
       {shape}
     </>
   )
 }
 
-// Mirrored chevron pairs. broken => mismatched.
-function symmetry(broken: boolean, rowsN: number) {
-  const rows = Array.from({ length: rowsN }, (_, i) => 40 + i * (90 / Math.max(1, rowsN - 1)))
+// Mirrored chevron pairs. broken => mismatched. axis 'h' mirrors across a
+// horizontal line (top/bottom) instead of the default vertical line
+// (left/right) — same balance rule, rotated 90°.
+function symmetry(broken: boolean, rowsN: number, axis: 'v' | 'h' = 'v') {
   const arm = 18
+  if (axis === 'h') {
+    const cols = Array.from({ length: rowsN }, (_, i) => 60 + i * (220 / Math.max(1, rowsN - 1)))
+    const ty = 60
+    const by = 140
+    return cols.map((x, i) => {
+      const top = `M ${x - arm} ${ty - arm} L ${x} ${ty} L ${x + arm} ${ty - arm}`
+      const bottom = broken
+        ? `M ${x - arm} ${by - arm} L ${x} ${by} L ${x + arm} ${by - arm}`
+        : `M ${x - arm} ${by + arm} L ${x} ${by} L ${x + arm} ${by + arm}`
+      return (
+        <g key={i}>
+          <path d={top} fill="none" stroke={INK} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d={bottom}
+            fill="none"
+            stroke={broken ? MUTED : OCHRE}
+            strokeWidth={6}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            style={{ transition: 'stroke 0.4s ease' }}
+          />
+        </g>
+      )
+    })
+  }
+  const rows = Array.from({ length: rowsN }, (_, i) => 50 + i * (100 / Math.max(1, rowsN - 1)))
   return rows.map((y, i) => {
     const lx = 130
     const rx = 210
@@ -282,10 +318,13 @@ function symmetry(broken: boolean, rowsN: number) {
   })
 }
 
-// Enclosed regions. broken => borders removed.
-function commonRegion(broken: boolean, groups: number[]) {
+// Enclosed regions. broken => borders removed. vertical => fences stack
+// top-to-bottom instead of sitting side by side.
+function commonRegion(broken: boolean, groups: number[], vertical: boolean = false) {
   const total = groups.reduce((a, b) => a + b, 0)
-  const xs = Array.from({ length: total }, (_, i) => 34 + i * (272 / Math.max(1, total - 1)))
+  const step = 112 / Math.max(1, total - 1)
+  const xs = Array.from({ length: total }, (_, i) => 34 + i * step * (272 / 112))
+  const ys = Array.from({ length: total }, (_, i) => 40 + i * step)
   const rects: React.ReactNode[] = []
   if (!broken) {
     let idx = 0
@@ -293,17 +332,31 @@ function commonRegion(broken: boolean, groups: number[]) {
       const a = idx
       const b = idx + size - 1
       rects.push(
-        <rect
-          key={gi}
-          x={xs[a] - 16}
-          y={54}
-          width={xs[b] - xs[a] + 32}
-          height={52}
-          rx={12}
-          fill={WASH2}
-          stroke={OCHRE}
-          strokeWidth={2}
-        />,
+        vertical ? (
+          <rect
+            key={gi}
+            x={130}
+            y={ys[a] - 16}
+            width={80}
+            height={ys[b] - ys[a] + 32}
+            rx={12}
+            fill={WASH2}
+            stroke={OCHRE}
+            strokeWidth={2}
+          />
+        ) : (
+          <rect
+            key={gi}
+            x={xs[a] - 16}
+            y={74}
+            width={xs[b] - xs[a] + 32}
+            height={52}
+            rx={12}
+            fill={WASH2}
+            stroke={OCHRE}
+            strokeWidth={2}
+          />
+        ),
       )
       idx += size
     })
@@ -311,9 +364,13 @@ function commonRegion(broken: boolean, groups: number[]) {
   return (
     <>
       {rects}
-      {xs.map((x, i) => (
-        <circle key={i} cx={x} cy={80} r={8} fill={INK} />
-      ))}
+      {Array.from({ length: total }, (_, i) =>
+        vertical ? (
+          <circle key={i} cx={170} cy={ys[i]} r={8} fill={INK} />
+        ) : (
+          <circle key={i} cx={xs[i]} cy={100} r={8} fill={INK} />
+        ),
+      )}
     </>
   )
 }
@@ -333,95 +390,61 @@ function connectedness(broken: boolean, pairs: [number, number][], dots: [number
   )
 }
 
-/* ---------- per-principle variant tables ---------- */
+/* ---------- per-principle variant tables (distinct scenarios only) ---------- */
 
-const proximityPatterns: number[][] = [
-  [2, 2, 2, 2],
-  [3, 3],
-  [4, 4],
-  [2, 3, 2],
-  [1, 4, 1],
-  [3, 2, 3],
-  [2, 2, 2],
-  [5, 3],
-  [2, 4, 2],
-  [3, 3, 2],
+export const proximityPatterns: number[][] = [
+  [2, 2, 2], // chip groups
+  [3, 3], // form clusters
+  [1, 3], // nav / logo gap
+  [2, 3, 2], // list sections
+  [3, 3], // footer columns
 ]
+export const proximityVertical = [false, true, false, true, false]
 const proximityPrompts = [
-  'Eight dots — four pairs',
-  'Six dots — two trios',
-  'Eight dots — two quads',
-  'A trio flanked by pairs',
-  'One-four-one clusters',
-  'Two threes around a pair',
-  'Three clean pairs',
-  'A five and a three',
-  'A wide middle group',
-  'Two threes and a pair',
+  'Chip groups on a toolbar',
+  'Form field clusters',
+  'Logo pulled apart from nav links',
+  'List sections split by gaps',
+  'Footer columns with wide gutters',
 ]
 
-const similarityConfigs: { cols: number; rows: number; by: 'colour' | 'size' | 'fillMode' }[] = [
-  { cols: 6, rows: 4, by: 'colour' },
-  { cols: 5, rows: 4, by: 'colour' },
-  { cols: 6, rows: 3, by: 'size' },
-  { cols: 4, rows: 4, by: 'size' },
-  { cols: 6, rows: 4, by: 'fillMode' },
-  { cols: 5, rows: 3, by: 'fillMode' },
-  { cols: 7, rows: 3, by: 'colour' },
-  { cols: 4, rows: 3, by: 'size' },
-  { cols: 6, rows: 4, by: 'fillMode' },
-  { cols: 5, rows: 4, by: 'colour' },
+export const similarityConfigs: { cols: number; rows: number; by: 'colour' | 'size' | 'fillMode'; axis?: 'col' | 'row' }[] = [
+  { cols: 6, rows: 3, by: 'colour' },
+  { cols: 5, rows: 3, by: 'size' },
+  { cols: 4, rows: 4, by: 'fillMode', axis: 'row' },
+  { cols: 5, rows: 3, by: 'colour', axis: 'row' },
+  { cols: 6, rows: 3, by: 'fillMode' },
 ]
 const similarityPrompts = [
-  'Colour marks the columns',
-  'Alternating colour bands',
-  'Size marks the columns',
-  'Big vs small groups',
-  'Filled vs hollow',
-  'Outline splits the grid',
-  'Wide colour grid',
-  'Small size clusters',
-  'Hollow column pattern',
-  'Two-tone reading',
+  'Colour marks the tool sets',
+  'Size marks the icons',
+  'Filled vs hollow, by row',
+  'Matching colour badges',
+  'Hollow vs solid filter chips',
 ]
 
-const closureKinds = ['circle', 'square', 'triangle', 'diamond', 'pill', 'heart', 'star', 'hex', 'circle', 'square']
+const closureKinds = ['circle', 'square', 'pill', 'diamond', 'triangle']
 const closurePrompts = [
-  'A ring with gaps',
-  'A gapped square',
-  'A broken triangle',
-  'A dashed diamond',
-  'A split pill',
-  'A dotted heart',
-  'A fractured star',
-  'A gapped hexagon',
-  'Wide-gap ring',
-  'Corner-only square',
+  'A gapped logo ring',
+  'A dashed drop zone',
+  'A progress ring with a gap',
+  'A cropped avatar outline',
+  'A map path with missing strokes',
 ]
 
-const continuationPaths: [number, number][][] = [
-  [[30, 120], [95, 80], [160, 62], [225, 80], [300, 120]],
-  [[30, 60], [100, 90], [170, 100], [240, 90], [300, 60]],
-  [[30, 130], [90, 100], [150, 78], [220, 60], [300, 44]],
-  [[30, 40], [90, 70], [160, 96], [230, 116], [300, 130]],
-  [[40, 80], [100, 50], [160, 96], [220, 50], [300, 84]],
-  [[30, 100], [100, 60], [170, 100], [240, 60], [300, 100]],
-  [[30, 80], [110, 80], [190, 80], [260, 60], [300, 40]],
-  [[30, 120], [80, 80], [150, 66], [230, 74], [300, 110]],
-  [[40, 60], [110, 100], [180, 70], [250, 110], [300, 70]],
-  [[30, 90], [100, 70], [170, 90], [240, 70], [300, 90]],
+export const continuationPaths: [number, number][][] = [
+  [[30, 140], [95, 100], [160, 82], [225, 100], [300, 140]],
+  [[170, 40], [135, 75], [185, 100], [135, 130], [170, 160]],
+  [[40, 100], [100, 100], [160, 100], [220, 100], [300, 100]],
+  [[40, 140], [100, 90], [160, 110], [220, 60], [300, 80]],
+  [[40, 100], [100, 100], [160, 100], [220, 80], [300, 60]],
 ]
 const continuationPrompts = [
-  'A gentle arc',
-  'A shallow valley',
-  'A steady climb',
-  'A steady descent',
-  'A rolling wave',
-  'A double bump',
-  'A rising tail',
-  'A soft dip',
-  'A zig you smooth out',
-  'A ripple line',
+  'A card carousel on a curve',
+  'A vertical timeline',
+  'A stepper on one path',
+  'A chart line the eye rides',
+  'A breadcrumb chain',
 ]
 
 const commonFateDirs = [
@@ -429,221 +452,127 @@ const commonFateDirs = [
   { dx: -80, dy: 20 },
   { dx: 60, dy: -30 },
   { dx: 40, dy: 40 },
-  { dx: 100, dy: 0 },
-  { dx: -60, dy: -20 },
-  { dx: 70, dy: 30 },
-  { dx: 0, dy: 40 },
-  { dx: 80, dy: -20 },
-  { dx: -70, dy: 10 },
 ]
 const commonFatePrompts = [
-  'A flock drifts right',
-  'A flock drifts left',
-  'Rising together',
-  'Falling together',
-  'A straight sweep',
-  'Up and away',
-  'Diagonal glide',
-  'Dropping as one',
-  'Lifting to the right',
-  'Sliding back left',
+  'Selected rows drag as one',
+  'Cards slide in together',
+  'Parallel CTAs lift as a set',
+  'Hovered items light up together',
 ]
 
-const figureGroundKinds = ['vase', 'circle', 'square', 'triangle', 'vase', 'circle', 'square', 'triangle', 'vase', 'circle']
+const figureGroundKinds = ['vase', 'circle', 'square', 'triangle', 'circle']
 const figureGroundPrompts = [
-  'Goblet or two faces',
-  'Disc or hole',
-  'Tile or window',
-  'Arrow or gap',
-  'Vase, flipped',
-  'Moon or void',
-  'Card or cut-out',
-  'Peak or valley',
-  'Silhouette swap',
-  'Spotlight flip',
+  'Modal over a dimmed page',
+  'Bottom sheet as the figure',
+  'Toast floating above content',
+  'FAB lifting off a map',
+  'Elevated card on the page',
 ]
 
-const symmetryRows = [3, 2, 4, 3, 2, 4, 3, 2, 3, 4]
+export const symmetryRows = [3, 2, 3, 4]
+export const symmetryAxis: ('v' | 'h')[] = ['v', 'v', 'v', 'h']
 const symmetryPrompts = [
-  'Three mirrored pairs',
-  'Two mirrored pairs',
-  'Four mirrored pairs',
-  'A balanced trio',
-  'A tidy duo',
-  'A tall mirror stack',
-  'Three-row balance',
-  'A simple mirror',
-  'Even three rows',
-  'Full four-row mirror',
+  'Split signup, mirrored halves',
+  'Mirrored settings toggles',
+  'Before / after balanced split',
+  'Pricing pair, top to bottom',
 ]
 
-const commonRegionGroups: number[][] = [
+export const commonRegionGroups: number[][] = [
   [3, 2, 2],
   [2, 2, 2],
   [4, 3],
-  [2, 3, 2],
   [3, 3],
-  [1, 3, 3],
-  [2, 2, 3],
-  [3, 4],
-  [2, 4, 1],
-  [3, 2, 2],
 ]
+export const commonRegionVertical = [false, true, false, false]
 const commonRegionPrompts = [
-  'Three fenced groups',
-  'Three tidy pairs',
-  'A four and a three',
-  'Two-three-two regions',
-  'Two equal pens',
-  'One, then two threes',
-  'Growing regions',
-  'A three and a four',
-  'Uneven enclosures',
-  'Balanced fences',
+  'Stat cards fenced by borders',
+  'Sidebar sections stacked',
+  'Filter chips in one box',
+  'Settings groups in cards',
 ]
 
 const connectednessSets: { dots: [number, number][]; pairs: [number, number][] }[] = [
-  { dots: [[50, 50], [120, 110], [170, 50], [250, 110], [290, 50], [90, 110]], pairs: [[0, 1], [2, 3], [4, 5]] },
-  { dots: [[40, 80], [110, 80], [180, 80], [250, 80], [300, 80]], pairs: [[0, 1], [1, 2], [2, 3], [3, 4]] },
-  { dots: [[60, 40], [60, 120], [170, 40], [170, 120], [280, 40], [280, 120]], pairs: [[0, 1], [2, 3], [4, 5]] },
-  { dots: [[40, 60], [120, 60], [120, 120], [220, 60], [300, 60], [300, 120]], pairs: [[0, 1], [1, 2], [3, 4], [4, 5]] },
-  { dots: [[50, 80], [130, 50], [130, 110], [210, 80], [290, 50], [290, 110]], pairs: [[0, 1], [0, 2], [3, 4], [3, 5]] },
-  { dots: [[40, 80], [110, 80], [180, 80], [250, 80], [300, 80], [180, 130]], pairs: [[0, 1], [2, 5], [3, 4]] },
-  { dots: [[50, 50], [50, 120], [160, 85], [270, 50], [270, 120]], pairs: [[0, 2], [1, 2], [2, 3], [2, 4]] },
-  { dots: [[40, 80], [110, 50], [110, 110], [200, 80], [280, 50], [280, 110]], pairs: [[0, 1], [0, 2], [3, 4], [3, 5]] },
-  { dots: [[50, 80], [120, 80], [190, 80], [260, 80], [300, 80], [50, 130]], pairs: [[0, 1], [1, 2], [3, 4], [0, 5]] },
-  { dots: [[60, 60], [140, 60], [220, 60], [300, 60], [180, 120]], pairs: [[0, 1], [1, 2], [2, 3], [4, 1]] },
+  { dots: [[50, 70], [120, 130], [170, 70], [250, 130], [290, 70], [90, 130]], pairs: [[0, 1], [2, 3], [4, 5]] },
+  { dots: [[40, 100], [110, 100], [180, 100], [250, 100], [300, 100]], pairs: [[0, 1], [1, 2], [2, 3], [3, 4]] },
+  { dots: [[60, 60], [60, 140], [170, 60], [170, 140], [280, 60], [280, 140]], pairs: [[0, 1], [2, 3], [4, 5]] },
+  { dots: [[50, 70], [130, 60], [130, 120], [210, 100], [290, 60], [290, 120]], pairs: [[0, 1], [0, 2], [3, 4], [3, 5]] },
 ]
 const connectednessPrompts = [
-  'Lines cross the colours',
-  'A single chain',
-  'Three vertical links',
-  'A branching path',
-  'Two little forks',
-  'One odd link out',
-  'A hub and spokes',
-  'Twin forks',
-  'A chain plus a tag',
-  'A path with a branch',
+  'A stepper linked by a line',
+  'A breadcrumb chain',
+  'List rows linked vertically',
+  'Node pairs joined by lines',
 ]
 
 /* ---------- what to notice, per variant ---------- */
 
 const proximityLearn = [
-  'Four tight pairs. The wide gaps between them are the only thing turning eight dots into four little teams.',
-  'Two clumps of three. Nothing is coloured or labelled — the empty middle does all the grouping.',
-  'One big gap in the centre turns eight dots into two clear groups of four.',
-  'Different group sizes, same rule: wherever the space is widest, that is where one group ends.',
-  'A crowd in the middle with a loner on each side — spacing alone makes three groups of different sizes.',
-  'Three groups appear purely from the gaps. Break it and the counting instinct disappears.',
-  'Even pairs with even gaps — the tidiest way to read “three sets of two.”',
-  'An uneven split still reads instantly: your eye finds the one big gap and cuts there.',
-  'The fattest cluster sits in the centre; the size of each gap decides where the groups break.',
-  'Break it and all eight dots space out evenly — suddenly you cannot tell the groups apart.',
+  'Three chip clusters. The wide gaps between them are the only cue turning one toolbar into three tool sets.',
+  'Two form clumps stacked — spacing alone, no borders, tells you which fields belong together.',
+  'A logo sits alone, then a gap, then the links. Distance is what pulls the brand mark out of the nav.',
+  'List rows clump into sections wherever the vertical gap widens. Same rule as chips, rotated 90°.',
+  'Three footer columns with wide gutters read as three groups — gutters do the sorting.',
 ]
 
 const similarityLearn = [
-  'The ochre columns pop out as one set even though every dot sits on the same neat grid. Colour does the grouping.',
-  'Your eye reads vertical stripes by colour, not by rows — matching beats position.',
-  'The big dots band together and the small dots band together; size alone sorts them.',
-  'Two sizes, two teams. Remove the size difference and the teams melt into one grid.',
-  'Solid dots and hollow dots split into two sets, even though they share shape and spot.',
-  'Just filled-versus-outline is enough to make your eye see separate columns.',
-  'Even across a big grid, same-colour dots still clump into columns at a glance.',
-  'The tiny dots cluster as their own group amid the larger ones.',
-  'The hollow columns line up as one set; break it and every dot fills in the same, so the grouping vanishes.',
-  'Two colours read as two groups — the simplest “same look = same team.”',
+  'Matching colour on the left tools binds them as one set; the right set shares a different colour.',
+  'Bigger icons clump together and smaller ones clump together — size alone sorts the toolbar.',
+  'Hollow vs filled icons split the menu into two teams, even when every row shares the same layout.',
+  'Same-colour badges read as one family of roles, even when they sit far apart.',
+  'Solid chips and outline chips split the filter bar into two groups at a glance.',
 ]
 
 const closureLearn = [
-  'Even with chunks missing, you see a full circle — your brain closes the gaps for you.',
-  'Four broken corners still read as one solid square.',
-  'Three dashed edges, yet a whole triangle appears in your mind.',
-  'The dashes do not stop you seeing one complete diamond.',
-  'A rounded rectangle reads whole despite the breaks in its outline.',
-  'Dotted edges still make a clear heart — you fill in the shape.',
-  'Even a star with broken points snaps into one whole star.',
-  'Six broken sides, one obvious hexagon — closure at work.',
-  'Push the gaps wider and it is still a ring — until they get too big and it falls apart.',
-  'Only the corners are drawn, yet you clearly see a square. Break it and the corners scatter into stray marks.',
+  'Gaps in the ring do not stop you seeing a whole logo mark — your brain closes them.',
+  'A dashed drop-zone still reads as one rectangle. Break it and the dashes fall apart into noise.',
+  'A progress arc with a gap still feels like a full ring until the gap gets too wide.',
+  'A cropped avatar outline is enough — you complete the face from the partial strokes.',
+  'A broken map path still reads as one route; widen the gaps and it becomes scattered marks.',
 ]
 
 const continuationLearn = [
-  'Your eye sweeps along the smooth arc from end to end without stopping.',
-  'You glide down and back up the dip as one continuous path.',
-  'The dots read as one rising line — your eye follows the direction.',
-  'A smooth downhill path; your eye rides it straight down.',
-  'Up-down-up reads as one flowing wave, not separate bumps.',
-  'Two humps, one path — your eye connects them smoothly.',
-  'The line flows along, then lifts at the end; you follow the curve.',
-  'A gentle sag that your eye smooths into a single line.',
-  'Break it and the order scrambles into a sharp zigzag; put it back and your eye glides again.',
-  'Small ripples still read as one continuous path from left to right.',
+  'Your eye rides the curve of the card rail and expects more just past the clip.',
+  'The timeline spine pulls you top to bottom — one continuous path, not four separate events.',
+  'The stepper line orders the dots into one journey. Break it and they become lonely circles.',
+  'A chart line with a dip still reads as one trend — the eye smooths the path.',
+  'Breadcrumb chevrons make a single path across the bar; remove the links and the crumbs scatter.',
 ]
 
 const commonFateLearn = [
-  'The ochre dots move together to the right and read as one flock; the still dots stay separate.',
-  'Shared leftward motion binds them into a group, whatever their positions.',
-  'Moving up as one makes them a team, even when scattered.',
-  'Dropping in sync reads as one falling group.',
-  'A clean shared slide groups them instantly.',
-  'Same direction, same time — one moving unit.',
-  'A shared diagonal path ties them together.',
-  'Synchronised downward motion equals one group.',
-  'They rise and drift together as a single shape.',
-  'Break it and the motion stops; without shared movement they fall back into loose, separate dots.',
+  'Selected rows that drag together feel like one bundle — shared motion is the glue.',
+  'Cards that slide in as a set read as one arriving group, not four unrelated tiles.',
+  'Parallel CTAs that lift together feel like one action set. Stop the motion and they split.',
+  'Items that light up together on hover read as one related group, even without moving far.',
 ]
 
 const figureGroundLearn = [
-  'See a goblet, or flip it and see two faces — same picture, different “main thing.”',
-  'Is the circle a solid disc on top, or a hole punched through? Your brain picks one.',
-  'The square can be a tile in front or a window cut into the back.',
-  'Read the shape as an arrow, or read the empty space around it instead.',
-  'Swap the colours and the figure and the ground trade places.',
-  'A bright moon, or a hole in a dark sky — figure and ground flip.',
-  'A card on top, or a card-shaped hole beneath it.',
-  'The triangle reads as a peak in front or a notch behind.',
-  'Whichever colour you treat as “the thing” becomes the figure.',
-  'Break it and the colours invert, so what was the figure becomes the background.',
+  'Dim the page and the modal becomes the figure — everything behind settles into ground.',
+  'A sheet rising from the bottom claims figure status; without the dim, it fights the page.',
+  'A toast floats as a clear layer on top. Drop the lift and it collapses into the page noise.',
+  'A FAB pops as figure against the map ground. Shrink it and the map starts competing again.',
+  'An elevated card casts itself as figure; flatten it and figure/ground blur together.',
 ]
 
 const symmetryLearn = [
-  'Each pair mirrors around the centre, so you grab all three as one balanced set.',
-  'Two tidy mirror pairs read as one calm, complete unit.',
-  'A tall stack of mirror pairs still reads as a single balanced whole.',
-  'Three matched rows feel finished and stable.',
-  'A simple mirror pair — the most basic “balanced equals one thing.”',
-  'Height does not break it; the mirror keeps it feeling like one unit.',
-  'Even spacing plus mirroring makes a neat, single shape.',
-  'Two arrows facing in — instantly read as a matched pair.',
-  'Balanced and evenly spaced, so it reads as one tidy block.',
-  'Break it and one side stops mirroring — the balance snaps and it feels like loose, unrelated marks.',
+  'Two mirrored panels read as one balanced whole. Mismatch one side and the unit splits.',
+  'Matching toggles on mirrored rows feel finished; break the mirror and they look accidental.',
+  'A before/after split works because the two halves balance. Uneven panels feel broken.',
+  'Top and bottom pricing blocks mirror each other into one composed set.',
 ]
 
 const commonRegionLearn = [
-  'Each fence (box) makes a group, even though the dots are evenly spaced inside.',
-  'Three boxes equal three pairs, purely from the enclosures.',
-  'Two fences of different sizes still read as exactly two groups.',
-  'The boxes decide the groups, not how close the dots sit.',
-  'Two fences split the row into two clear halves.',
-  'A lone fenced dot plus two grouped fences — the borders do the sorting.',
-  'Boxes of growing size each claim their own group.',
-  'Two enclosures make two groups regardless of spacing.',
-  'Different-sized fences still read as separate groups.',
-  'Break it and the boxes vanish; now only spacing is left, and the tidy groups blur.',
+  'Each card border fences a group, even when numbers inside sit at even spacing.',
+  'Stacked sidebar sections are groups because of the boxes — not how close the rows sit.',
+  'One shared box around filter chips makes them one toolkit; remove the fence and they scatter.',
+  'Settings cards group related rows by enclosure. Drop the borders and proximity alone is weaker.',
 ]
 
 const connectednessLearn = [
-  'The lines pair the dots even across different colours — connection beats colour.',
-  'One line threads all the dots into a single chain.',
-  'Three separate lines make three clear pairs.',
-  'The lines show one path that splits — you follow the links.',
-  'Two small forked groups, defined purely by their links.',
-  'Most dots link up; the one long link still ties its pair together.',
-  'Every line runs to the centre, so all the dots read as one connected star.',
-  'Two matching forks, each a little connected group.',
-  'A chain with one extra dot tagged on by a line.',
-  'Break it and the lines disappear; the dots become lonely again, proving the line was the glue.',
+  'The stepper line beats spacing and colour — connection is the strongest glue.',
+  'Breadcrumb links turn crumbs into one path. Remove the lines and they become loose labels.',
+  'A vertical link between rows assigns ownership more clearly than matching colour ever could.',
+  'Lines pair the nodes even across different colours — connection overrides looks.',
 ]
 
 /* ---------- build the registry ---------- */
@@ -661,7 +590,9 @@ function make(
 }
 
 export const INTERACTIVE: Record<string, Variant[]> = {
-  proximity: make(proximityPrompts, proximityLearn, (b, i) => proximityRow(proximityPatterns[i], b)),
+  proximity: make(proximityPrompts, proximityLearn, (b, i) =>
+    proximityRow(proximityPatterns[i], b, proximityVertical[i] ? 170 : 100, proximityVertical[i]),
+  ),
   similarity: make(similarityPrompts, similarityLearn, (b, i) => similarityGrid(b, similarityConfigs[i])),
   closure: make(closurePrompts, closureLearn, (b, i) => closureShape(b, closureKinds[i])),
   continuation: make(continuationPrompts, continuationLearn, (b, i) =>
@@ -671,9 +602,9 @@ export const INTERACTIVE: Record<string, Variant[]> = {
   'figure-ground': make(figureGroundPrompts, figureGroundLearn, (b, i) =>
     figureGround(b, figureGroundKinds[i]),
   ),
-  symmetry: make(symmetryPrompts, symmetryLearn, (b, i) => symmetry(b, symmetryRows[i])),
+  symmetry: make(symmetryPrompts, symmetryLearn, (b, i) => symmetry(b, symmetryRows[i], symmetryAxis[i])),
   'common-region': make(commonRegionPrompts, commonRegionLearn, (b, i) =>
-    commonRegion(b, commonRegionGroups[i]),
+    commonRegion(b, commonRegionGroups[i], commonRegionVertical[i]),
   ),
   connectedness: make(connectednessPrompts, connectednessLearn, (b, i) =>
     connectedness(b, connectednessSets[i].pairs, connectednessSets[i].dots),

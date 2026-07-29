@@ -168,35 +168,40 @@
    ============================================================ */
 .gd {
   /* literal fallbacks first, then tokens */
-  background-color: #f7f2e9;
-  color: #17140f;
+  background-color: #ffffff;
+  color: #000000;
 
+  /* Primer Schools (primer.com) — pure ink on paper, hairline black
+     rules, and one brand colour picked from their four-swatch mosaic
+     to carry every accent role the deck already needed. */
   --paper: #ffffff;
-  --ink: #17140f;
-  --ochre: #8a6d3b;
-  --ochre-soft: #b79b6a;
-  --wash: #f7f2e9;
-  --wash-2: #efe7d7;
-  --line: #e7e0d2;
-  --muted: #6f685c;
-  --good: #3f6b3f;
-  --bad: #9a4b3f;
+  --ink: #000000;
+  --ochre: #377ef0;
+  --ochre-soft: #8fb4f7;
+  --mark: #fe6d2e;
+  --wash: #ffffff;
+  --wash-2: #f6f6f4;
+  --line: #111111;
+  --muted: #5c5c5c;
+  --good: #00ad6f;
+  --bad: #fe6d2e;
 
-  --gd-display: var(--font-display), 'Arial Narrow', sans-serif;
+  --gd-display: var(--font-display), Georgia, 'Times New Roman', serif;
   --gd-body: var(--font-body), 'Inter', system-ui, -apple-system, sans-serif;
 
   background-color: var(--wash);
   color: var(--ink);
   font-family: var(--gd-body);
+  letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
 }
 
 .gd-display {
   font-family: var(--gd-display);
   font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
-  line-height: 0.95;
+  text-transform: capitalize;
+  letter-spacing: 0;
+  line-height: 1.08;
 }
 
 .gd-eyebrow {

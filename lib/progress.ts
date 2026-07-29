@@ -55,11 +55,17 @@ export function useCourseProgress(courseSlug: string, lessonSlugs: string[]) {
     [courseSlug],
   )
 
+  const resetAll = useCallback(() => {
+    const empty = new Set<string>()
+    setCompleted(empty)
+    save(courseSlug, empty)
+  }, [courseSlug])
+
   const total = lessonSlugs.length
   const done = lessonSlugs.filter((s) => completed.has(s)).length
   const percent = total ? Math.round((done / total) * 100) : 0
 
-  return { completed, toggle, markComplete, done, total, percent }
+  return { completed, toggle, markComplete, resetAll, done, total, percent }
 }
 
 /** Read-only snapshot for places that just need a percentage (e.g. catalog cards). */

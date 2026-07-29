@@ -57,18 +57,61 @@ const QA_BANK: QAEntry[] = [
   },
 ]
 
-function findPrinciple(queryTokens: string[]): Principle | null {
-  let best: Principle | null = null
-  let bestScore = 0
+/* Beyond literal principle names, these are the descriptive words people
+   actually use when describing a screen out loud — "list", "split",
+   "border" — so a query never has to say "similarity" to match Similarity. */
+const LAYOUT_HINTS: { slug: string; keywords: string[] }[] = [
+  { slug: 'similarity', keywords: tokens('list rows identical repeated same style icons alike matching items each') },
+  { slug: 'proximity', keywords: tokens('close together gap spacing near apart grouped stacked huddle') },
+  { slug: 'symmetry', keywords: tokens('split half mirrored balanced fifty sides centered side by side even') },
+  { slug: 'common-region', keywords: tokens('border card boxed fenced enclosed background panel box outline around') },
+  { slug: 'connectedness', keywords: tokens('connected line arrow linking joined path stepper wire') },
+  { slug: 'continuation', keywords: tokens('scroll clipped edge carousel next chart trend curve flow') },
+  { slug: 'closure', keywords: tokens('dashed incomplete broken dotted partial missing') },
+  { slug: 'figure-ground', keywords: tokens('dim overlay modal background front behind top blur popup illustration') },
+  { slug: 'common-fate', keywords: tokens('move together animate motion drag slide') },
+]
+
+/* Score every principle by how many of its own name-tokens AND its
+   layout-hint tokens appear in the query, then return every principle that
+   scored at all, best first — not just a single winner. A query can (and
+   often does) touch more than one principle at once. */
+function findPrinciples(queryTokens: string[]): { p: Principle; score: number }[] {
+  const scored: { p: Principle; score: number }[] = []
   for (const p of principles) {
     const nameTokens = tokens(`${p.name} ${p.slug.replace(/-/g, ' ')}`)
-    const s = overlapScore(queryTokens, nameTokens)
-    if (s > bestScore) {
-      bestScore = s
-      best = p
-    }
+    const nameScore = overlapScore(queryTokens, nameTokens) * 2
+    const hint = LAYOUT_HINTS.find((h) => h.slug === p.slug)
+    const hintScore = hint ? overlapScore(queryTokens, hint.keywords) : 0
+    const total = nameScore + hintScore
+    if (total > 0) scored.push({ p, score: total })
   }
-  return bestScore > 0 ? best : null
+  return scored.sort((a, b) => b.score - a.score)
+}
+
+function findPrinciple(queryTokens: string[]): Principle | null {
+  const matches = findPrinciples(queryTokens)
+  return matches[0]?.p ?? null
+}
+
+/* When a query describes a whole screen rather than asking a direct
+   question, and it touches 2+ principles, blend a short note per principle
+   instead of picking one and dumping its canned UI-example list — that's
+   what actually happened before and it ignored most of what was described. */
+function looksDescriptive(queryTokens: string[]): boolean {
+  const cues = ['screen', 'page', 'layout', 'see', 'looks', 'describe', 'here']
+  return queryTokens.length >= 12 || queryTokens.some((t) => cues.includes(t))
+}
+
+function blendedAnswer(matches: { p: Principle; score: number }[]): string {
+  const top = matches.slice(0, 3)
+  const parts = top.map(
+    ({ p }) => `**${p.name}** — ${p.definition}\nLook for: ${p.uiDesign[0].toLowerCase()}`,
+  )
+  return (
+    `That sounds like more than one principle at once — here's what stands out from how you described it:\n\n${parts.join('\n\n')}\n\n` +
+    `I'm matching this from the words in your message, not actually looking at the screen, so treat it as a starting point — tell me which one part you're least sure about and I'll go deeper on just that.`
+  )
 }
 
 function principleAnswer(p: Principle, queryTokens: string[]): string {
@@ -105,8 +148,9 @@ export function answerLocally(query: string): string {
   }
   if (bestQA && bestQAScore >= 2) return bestQA.answer
 
-  const principle = findPrinciple(qTokens)
-  if (principle) return principleAnswer(principle, qTokens)
+  const matches = findPrinciples(qTokens)
+  if (matches.length >= 2 && looksDescriptive(qTokens)) return blendedAnswer(matches)
+  if (matches.length > 0) return principleAnswer(matches[0].p, qTokens)
 
   if (bestQA && bestQAScore > 0) return bestQA.answer
 
