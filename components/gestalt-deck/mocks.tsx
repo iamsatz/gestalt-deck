@@ -18,7 +18,15 @@ import {
    ============================================================ */
 
 const SAFE = { x: 24, y: 24, w: 292, h: 152 }
-const S = { chip: 28, row: 26, gap: 12, card: { w: 68, h: 84 }, panel: 96, radius: 8 }
+const S = { chip: 28, row: 26, gap: 12, card: { w: 56, h: 84 }, panel: 96, radius: 8 }
+
+/** Inner chrome inset — content never closer than this to its bar/card edge. */
+const PAD = {
+  chrome: 16,
+  stack: 12,
+  cluster: 8,
+  section: 20,
+}
 
 const ink = 'var(--ink)'
 const cue = 'var(--ochre)'
@@ -38,6 +46,23 @@ const wrap = (label: string, children: ReactElement) => (
     {children}
   </svg>
 )
+
+/**
+ * Centers for a row of equal-width items inside a chrome bar.
+ * First/last item edges land exactly PAD.chrome from the bar ends.
+ */
+function rowLayout(barX: number, barW: number, itemW: number) {
+  const start = barX + PAD.chrome + itemW / 2
+  const span = barW - 2 * PAD.chrome - itemW
+  return { start, span }
+}
+
+/** Same math for a vertical stack of equal-height items. */
+function stackLayout(barY: number, barH: number, itemH: number) {
+  const start = barY + PAD.chrome + itemH / 2
+  const span = barH - 2 * PAD.chrome - itemH
+  return { start, span }
+}
 
 /** Shrink item size as count rises so total ink stays roughly constant. */
 function fit(count: number, span: number, base: number, min = 14) {
@@ -97,12 +122,13 @@ function callout(x: number, y: number, w: number, h: number, label: string, colo
 /* ---------- 01 Proximity — 5 distinct UI patterns ---------- */
 
 function proximityChips(broken: boolean, groupSizes: number[]) {
-  const span = SAFE.w - 24
-  const start = SAFE.x + 12
-  const chips = groupPositions(groupSizes, broken, start, span)
   const barH = 64
-  const w = Math.min(22, fit(chips.length, span, S.chip))
   const cy = SAFE.y + SAFE.h / 2
+  const total = groupSizes.reduce((a, b) => a + b, 0)
+  const layoutSpan = SAFE.w - 2 * PAD.chrome
+  const w = Math.min(22, fit(total, layoutSpan, S.chip))
+  const { start, span } = rowLayout(SAFE.x, SAFE.w, w)
+  const chips = groupPositions(groupSizes, broken, start, span)
   return (
     <g>
       <rect x={SAFE.x} y={cy - barH / 2} width={SAFE.w} height={barH} rx={S.radius} fill={paper} stroke={chrome} />
@@ -134,25 +160,40 @@ function proximityChips(broken: boolean, groupSizes: number[]) {
 }
 
 function proximityForm(broken: boolean, groupSizes: number[]) {
-  const span = SAFE.h - 52
-  const start = SAFE.y + 24
-  const rows = groupPositions(groupSizes, broken, start, span)
-  const h = fit(rows.length, span, 14, 10)
   const cardW = 200
   const cardX = SAFE.x + (SAFE.w - cardW) / 2
+  const ctaH = 14
+  const ctaY = SAFE.y + SAFE.h - PAD.chrome - ctaH
+  const fieldH = 12
+  const labelRoom = 10
+  const contentTop = SAFE.y + PAD.chrome + labelRoom
+  const contentBot = ctaY - PAD.stack
+  const start = contentTop + fieldH / 2
+  const span = contentBot - fieldH / 2 - start
+  const rows = groupPositions(groupSizes, broken, start, span)
+  const insetX = cardX + PAD.chrome
+  const fieldW = cardW - 2 * PAD.chrome
   return (
     <g>
       <rect x={cardX} y={SAFE.y} width={cardW} height={SAFE.h} rx={S.radius} fill={paper} stroke={chrome} />
       {rows.map(({ pos, isFirstInGroup }, i) => (
         <g key={i}>
           {isFirstInGroup && (
-            <rect x={cardX + 16} y={pos - 10} width={36} height={3} rx={1.5} fill={muted} style={{ transition: 'y 0.4s ease' }} />
+            <rect
+              x={insetX}
+              y={pos - fieldH / 2 - 8}
+              width={36}
+              height={3}
+              rx={1.5}
+              fill={muted}
+              style={{ transition: 'y 0.4s ease' }}
+            />
           )}
           <rect
-            x={cardX + 16}
-            y={pos - h / 2}
-            width={cardW - 32}
-            height={h}
+            x={insetX}
+            y={pos - fieldH / 2}
+            width={fieldW}
+            height={fieldH}
             rx={4}
             fill={chromeFill}
             stroke={chrome}
@@ -160,27 +201,37 @@ function proximityForm(broken: boolean, groupSizes: number[]) {
           />
         </g>
       ))}
-      <rect x={cardX + 16} y={SAFE.y + SAFE.h - 22} width={cardW - 32} height={14} rx={5} fill={ink} />
+      <rect x={insetX} y={ctaY} width={fieldW} height={ctaH} rx={5} fill={ink} />
     </g>
   )
 }
 
 function proximityNav(broken: boolean, groupSizes: number[]) {
-  const span = SAFE.w - 32
-  const start = SAFE.x + 16
+  const itemW = 28
+  const { start, span } = rowLayout(SAFE.x, SAFE.w, itemW)
   const items = groupPositions(groupSizes, broken, start, span)
-  const barY = SAFE.y + SAFE.h / 2 - 18
+  const barH = 44
+  const barY = SAFE.y + SAFE.h / 2 - barH / 2
   return (
     <g>
-      <rect x={SAFE.x} y={barY} width={SAFE.w} height={36} rx={S.radius} fill={paper} stroke={chrome} />
+      <rect x={SAFE.x} y={barY} width={SAFE.w} height={barH} rx={S.radius} fill={paper} stroke={chrome} />
       {items.map(({ pos, groupIndex }, i) =>
         groupIndex === 0 && i === 0 ? (
-          <rect key={i} x={pos - 14} y={barY + 8} width={28} height={20} rx={5} fill={ink} style={{ transition: 'x 0.4s ease' }} />
+          <rect
+            key={i}
+            x={pos - 14}
+            y={barY + (barH - 20) / 2}
+            width={28}
+            height={20}
+            rx={5}
+            fill={ink}
+            style={{ transition: 'x 0.4s ease' }}
+          />
         ) : (
           <rect
             key={i}
             x={pos - 12}
-            y={barY + 13}
+            y={barY + (barH - 10) / 2}
             width={24}
             height={10}
             rx={3}
@@ -194,10 +245,10 @@ function proximityNav(broken: boolean, groupSizes: number[]) {
 }
 
 function proximityList(broken: boolean, groupSizes: number[]) {
-  const span = SAFE.h - 16
-  const start = SAFE.y + 8
+  const total = groupSizes.reduce((a, b) => a + b, 0)
+  const h = fit(total, SAFE.h - 2 * PAD.chrome, S.row, 16)
+  const { start, span } = stackLayout(SAFE.y, SAFE.h, h)
   const rows = groupPositions(groupSizes, broken, start, span)
-  const h = fit(rows.length, span, S.row, 16)
   const listW = 220
   const listX = SAFE.x + (SAFE.w - listW) / 2
   return (
@@ -214,8 +265,16 @@ function proximityList(broken: boolean, groupSizes: number[]) {
             stroke={chrome}
             style={{ transition: 'y 0.4s ease' }}
           />
-          <circle cx={listX + 14} cy={pos} r={6} fill={chromeFill} style={{ transition: 'cy 0.4s ease' }} />
-          <rect x={listX + 28} y={pos - 3} width={120} height={6} rx={3} fill={muted} style={{ transition: 'y 0.4s ease' }} />
+          <circle cx={listX + PAD.chrome + 6} cy={pos} r={6} fill={chromeFill} style={{ transition: 'cy 0.4s ease' }} />
+          <rect
+            x={listX + PAD.chrome + 20}
+            y={pos - 3}
+            width={Math.min(120, listW - PAD.chrome * 2 - 26)}
+            height={6}
+            rx={3}
+            fill={muted}
+            style={{ transition: 'y 0.4s ease' }}
+          />
         </g>
       ))}
     </g>
@@ -228,6 +287,7 @@ function proximityFooter(broken: boolean, groupSizes: number[]) {
   const colW = (SAFE.w - gap * (n - 1)) / n
   const colH = 100
   const top = SAFE.y + (SAFE.h - colH) / 2
+  const inset = PAD.chrome
   return (
     <g>
       {groupSizes.map((size, gi) => {
@@ -235,13 +295,13 @@ function proximityFooter(broken: boolean, groupSizes: number[]) {
         return (
           <g key={gi}>
             <rect x={x} y={top} width={colW} height={colH} rx={S.radius} fill={paper} stroke={chrome} />
-            <rect x={x + 10} y={top + 12} width={Math.min(48, colW - 20)} height={6} rx={3} fill={ink} />
+            <rect x={x + inset} y={top + inset} width={Math.min(48, colW - inset * 2)} height={6} rx={3} fill={ink} />
             {Array.from({ length: Math.min(size, 4) }, (_, i) => (
               <rect
                 key={i}
-                x={x + 10}
-                y={top + 28 + i * 14}
-                width={Math.min(56, colW - 20)}
+                x={x + inset}
+                y={top + inset + PAD.stack + 6 + i * 14}
+                width={Math.min(56, colW - inset * 2)}
                 height={5}
                 rx={2.5}
                 fill={muted}
@@ -275,53 +335,102 @@ function proximity(broken: boolean = false, demoIndex: number = 0) {
 type SimilarityTrait = 'colour' | 'size' | 'fillMode'
 
 function similarityToolbar(broken: boolean, by: SimilarityTrait) {
-  const btn = (x: number, marked: boolean) => {
+  const btnSize = by === 'size' ? 28 : 24
+  const barH = btnSize + 2 * PAD.chrome
+  const barY = SAFE.y + SAFE.h / 2 - barH / 2
+  const { start, span } = rowLayout(SAFE.x, SAFE.w, btnSize)
+  const xs = Array.from({ length: 6 }, (_, i) => start + (i / 5) * span)
+  const cy = barY + barH / 2
+  const btn = (cx: number, marked: boolean) => {
     if (by === 'size') {
       const r = marked && !broken ? 14 : 10
-      return <rect x={x + 12 - r} y={SAFE.y + SAFE.h / 2 - r} width={r * 2} height={r * 2} rx={5} fill={ink} style={{ transition: 'all 0.4s ease' }} />
+      return (
+        <rect
+          x={cx - r}
+          y={cy - r}
+          width={r * 2}
+          height={r * 2}
+          rx={5}
+          fill={ink}
+          style={{ transition: 'all 0.4s ease' }}
+        />
+      )
     }
     if (by === 'fillMode') {
       const hollow = marked && !broken
-      return <rect x={x} y={SAFE.y + SAFE.h / 2 - 12} width={24} height={24} rx={5} fill={hollow ? 'none' : ink} stroke={ink} strokeWidth={1.5} style={{ transition: 'fill 0.4s ease' }} />
+      return (
+        <rect
+          x={cx - 12}
+          y={cy - 12}
+          width={24}
+          height={24}
+          rx={5}
+          fill={hollow ? 'none' : ink}
+          stroke={ink}
+          strokeWidth={1.5}
+          style={{ transition: 'fill 0.4s ease' }}
+        />
+      )
     }
-    return <rect x={x} y={SAFE.y + SAFE.h / 2 - 12} width={24} height={24} rx={5} fill={marked && !broken ? cue : ink} style={{ transition: 'fill 0.4s ease' }} />
+    return (
+      <rect
+        x={cx - 12}
+        y={cy - 12}
+        width={24}
+        height={24}
+        rx={5}
+        fill={marked && !broken ? cue : ink}
+        style={{ transition: 'fill 0.4s ease' }}
+      />
+    )
   }
-  const barY = SAFE.y + SAFE.h / 2 - 24
+  const divX = (xs[2] + xs[3]) / 2
   return (
     <g>
-      <rect x={SAFE.x} y={barY} width={SAFE.w} height={48} rx={S.radius} fill={paper} stroke={chrome} />
-      {btn(SAFE.x + 16, true)}
-      {btn(SAFE.x + 48, true)}
-      {btn(SAFE.x + 80, true)}
-      <line x1={SAFE.x + 126} y1={barY + 12} x2={SAFE.x + 126} y2={barY + 36} stroke={chrome} strokeWidth={1.5} />
-      {btn(SAFE.x + 142, false)}
-      {btn(SAFE.x + 174, false)}
-      {btn(SAFE.x + 206, false)}
+      <rect x={SAFE.x} y={barY} width={SAFE.w} height={barH} rx={S.radius} fill={paper} stroke={chrome} />
+      {btn(xs[0], true)}
+      {btn(xs[1], true)}
+      {btn(xs[2], true)}
+      <line x1={divX} y1={barY + PAD.chrome - 4} x2={divX} y2={barY + barH - PAD.chrome + 4} stroke={chrome} strokeWidth={1.5} />
+      {btn(xs[3], false)}
+      {btn(xs[4], false)}
+      {btn(xs[5], false)}
     </g>
   )
 }
 
 function similarityMenu(broken: boolean, by: SimilarityTrait) {
-  const rowH = 24
+  const rowH = 36
   const gap = 6
+  const rowW = SAFE.w - 2 * PAD.chrome
+  const rowX = SAFE.x + PAD.chrome
   const row = (y: number, marked: boolean) => {
     const icon =
       by === 'size' ? (
-        <circle cx={SAFE.x + 52} cy={y + 12} r={marked && !broken ? 7 : 5} fill={ink} style={{ transition: 'r 0.4s ease' }} />
+        <circle cx={rowX + PAD.chrome + 6} cy={y + rowH / 2} r={marked && !broken ? 7 : 5} fill={ink} style={{ transition: 'r 0.4s ease' }} />
       ) : by === 'fillMode' ? (
-        <circle cx={SAFE.x + 52} cy={y + 12} r={5.5} fill={marked && !broken ? 'none' : ink} stroke={ink} strokeWidth={1.5} style={{ transition: 'fill 0.4s ease' }} />
+        <circle
+          cx={rowX + PAD.chrome + 6}
+          cy={y + rowH / 2}
+          r={5.5}
+          fill={marked && !broken ? 'none' : ink}
+          stroke={ink}
+          strokeWidth={1.5}
+          style={{ transition: 'fill 0.4s ease' }}
+        />
       ) : (
-        <circle cx={SAFE.x + 52} cy={y + 12} r={5.5} fill={marked && !broken ? cue : ink} style={{ transition: 'fill 0.4s ease' }} />
+        <circle cx={rowX + PAD.chrome + 6} cy={y + rowH / 2} r={5.5} fill={marked && !broken ? cue : ink} style={{ transition: 'fill 0.4s ease' }} />
       )
     return (
       <g>
-        <rect x={SAFE.x + 28} y={y} width={236} height={rowH} rx={6} fill={paper} stroke={chrome} />
+        <rect x={rowX} y={y} width={rowW} height={rowH} rx={6} fill={paper} stroke={chrome} />
         {icon}
-        <rect x={SAFE.x + 68} y={y + 8} width={140} height={7} rx={3.5} fill={muted} />
+        <rect x={rowX + PAD.chrome + 22} y={y + (rowH - 7) / 2} width={140} height={7} rx={3.5} fill={muted} />
       </g>
     )
   }
-  const top = SAFE.y + 12
+  const blockH = 5 * rowH + 4 * gap
+  const top = SAFE.y + Math.max(0, (SAFE.h - blockH) / 2)
   return (
     <g>
       {row(top, true)}
@@ -334,47 +443,61 @@ function similarityMenu(broken: boolean, by: SimilarityTrait) {
 }
 
 function similarityBadges(broken: boolean) {
-  const badge = (x: number, marked: boolean) => (
-    <g>
-      <rect
-        x={x}
-        y={SAFE.y + SAFE.h / 2 - 14}
-        width={52}
-        height={28}
-        rx={14}
-        fill={marked && !broken ? cue : chromeFill}
-        stroke={marked && !broken ? cue : chrome}
-        style={{ transition: 'fill 0.4s ease, stroke 0.4s ease' }}
-      />
-      <rect
-        x={x + 12}
-        y={SAFE.y + SAFE.h / 2 - 3}
-        width={28}
-        height={6}
-        rx={3}
-        fill={marked && !broken ? paper : muted}
-        style={{ transition: 'fill 0.4s ease' }}
-      />
-    </g>
-  )
+  const badgeW = 52
+  const badgeH = 28
+  const { start, span } = rowLayout(SAFE.x, SAFE.w, badgeW)
+  const xs = Array.from({ length: 5 }, (_, i) => start + (i / 4) * span - badgeW / 2)
+  const marked = [true, true, false, true, false]
+  const cy = SAFE.y + SAFE.h / 2
   return (
     <g>
-      {badge(SAFE.x + 8, true)}
-      {badge(SAFE.x + 68, true)}
-      {badge(SAFE.x + 128, false)}
-      {badge(SAFE.x + 188, true)}
-      {badge(SAFE.x + 248, false)}
+      {xs.map((x, i) => (
+        <g key={i}>
+          <rect
+            x={x}
+            y={cy - badgeH / 2}
+            width={badgeW}
+            height={badgeH}
+            rx={14}
+            fill={marked[i] && !broken ? cue : chromeFill}
+            stroke={marked[i] && !broken ? cue : chrome}
+            style={{ transition: 'fill 0.4s ease, stroke 0.4s ease' }}
+          />
+          <rect
+            x={x + 12}
+            y={cy - 3}
+            width={28}
+            height={6}
+            rx={3}
+            fill={marked[i] && !broken ? paper : muted}
+            style={{ transition: 'fill 0.4s ease' }}
+          />
+        </g>
+      ))}
     </g>
   )
 }
 
 function similarityFilters(broken: boolean) {
+  // Column fill-mode: even columns hollow when intact (matches abstract).
+  const chipW = 52
+  const chipH = 24
+  const cols = 4
+  const rows = 2
+  const barY = SAFE.y + 20
+  const barH = 112
+  const { start: startX, span: spanX } = rowLayout(SAFE.x, SAFE.w, chipW)
+  const xs = Array.from({ length: cols }, (_, c) => startX + (c / (cols - 1)) * spanX - chipW / 2)
+  const innerH = barH - 2 * PAD.chrome
+  const gapY = (innerH - rows * chipH) / (rows - 1)
+  const y0 = barY + PAD.chrome
+  const ys = [y0, y0 + chipH + gapY]
   const chip = (x: number, y: number, marked: boolean) => (
     <rect
       x={x}
       y={y}
-      width={56}
-      height={24}
+      width={chipW}
+      height={chipH}
       rx={12}
       fill={marked && !broken ? 'none' : ink}
       stroke={ink}
@@ -382,18 +505,15 @@ function similarityFilters(broken: boolean) {
       style={{ transition: 'fill 0.4s ease' }}
     />
   )
-  const top = SAFE.y + 40
   return (
     <g>
-      <rect x={SAFE.x} y={SAFE.y + 20} width={SAFE.w} height={112} rx={S.radius} fill={paper} stroke={chrome} />
-      {chip(SAFE.x + 20, top, true)}
-      {chip(SAFE.x + 86, top, true)}
-      {chip(SAFE.x + 152, top, false)}
-      {chip(SAFE.x + 218, top, false)}
-      {chip(SAFE.x + 20, top + 36, true)}
-      {chip(SAFE.x + 86, top + 36, false)}
-      {chip(SAFE.x + 152, top + 36, true)}
-      {chip(SAFE.x + 218, top + 36, false)}
+      <rect x={SAFE.x} y={barY} width={SAFE.w} height={barH} rx={S.radius} fill={paper} stroke={chrome} />
+      {ys.map((y, r) =>
+        xs.map((x, c) => {
+          const marked = c % 2 === 0
+          return <g key={`${r}-${c}`}>{chip(x, y, marked)}</g>
+        }),
+      )}
     </g>
   )
 }
@@ -575,36 +695,36 @@ function curveOffsets(points: readonly (readonly [number, number])[], count: num
 }
 
 function continuationCarousel(broken: boolean, points: [number, number][]) {
-  const offsets = curveOffsets(points, 3, 14, broken)
-  const cardW = S.card.w
+  const offsets = curveOffsets(points, 3, 12, broken)
+  const count = 4
+  const gap = 10
+  const available = SAFE.w - 2 * PAD.chrome
+  const cardW = (available - gap * (count - 1)) / count
   const cardH = S.card.h
   const top = SAFE.y + (SAFE.h - cardH) / 2
-  const pitch = cardW + 14
-  const card = (x: number, dy: number) => (
-    <g key={x} style={{ transform: `translateY(${dy}px)`, transition: 'transform 0.4s ease' }}>
+  const startX = SAFE.x + PAD.chrome
+  const pitch = cardW + gap
+  const card = (x: number, dy: number, key: number) => (
+    <g key={key} style={{ transform: `translateY(${dy}px)`, transition: 'transform 0.4s ease' }}>
       <rect x={x} y={top} width={cardW} height={cardH} rx={S.radius} fill={paper} stroke={chrome} />
-      <rect x={x + 10} y={top + 10} width={cardW - 20} height={36} rx={5} fill={chromeFill} />
-      <rect x={x + 10} y={top + 54} width={40} height={6} rx={3} fill={muted} />
-      <rect x={x + 10} y={top + 66} width={28} height={5} rx={2.5} fill={chrome} />
+      <rect x={x + PAD.chrome} y={top + PAD.chrome} width={cardW - 2 * PAD.chrome} height={32} rx={5} fill={chromeFill} />
+      <rect x={x + PAD.chrome} y={top + PAD.chrome + 40} width={Math.min(40, cardW - 2 * PAD.chrome)} height={6} rx={3} fill={muted} />
+      <rect x={x + PAD.chrome} y={top + PAD.chrome + 52} width={Math.min(28, cardW - 2 * PAD.chrome)} height={5} rx={2.5} fill={chrome} />
     </g>
   )
   return (
     <g>
-      <clipPath id="rail-clip">
-        <rect x={SAFE.x} y={SAFE.y} width={SAFE.w} height={SAFE.h} />
-      </clipPath>
-      <g clipPath="url(#rail-clip)">
-        {card(SAFE.x + 8, offsets[0] ?? 0)}
-        {card(SAFE.x + 8 + pitch, offsets[1] ?? 0)}
-        {card(SAFE.x + 8 + pitch * 2, offsets[2] ?? 0)}
-        {card(SAFE.x + 8 + pitch * 3, offsets[0] ?? 0)}
-      </g>
+      {card(startX, offsets[0] ?? 0, 0)}
+      {card(startX + pitch, offsets[1] ?? 0, 1)}
+      {card(startX + pitch * 2, offsets[2] ?? 0, 2)}
+      {card(startX + pitch * 3, offsets[0] ?? 0, 3)}
     </g>
   )
 }
 
 function continuationTimeline(broken: boolean) {
-  const ys = [SAFE.y + 16, SAFE.y + 52, SAFE.y + 88, SAFE.y + 124]
+  const rowH = 28
+  const ys = [SAFE.y + 18, SAFE.y + 54, SAFE.y + 90, SAFE.y + 126]
   const order = broken ? [0, 2, 1, 3] : [0, 1, 2, 3]
   const cx = SAFE.x + 48
   return (
@@ -613,8 +733,8 @@ function continuationTimeline(broken: boolean) {
       {order.map((oi, i) => (
         <g key={i}>
           <circle cx={cx} cy={ys[i]} r={6} fill={i === 0 ? cue : paper} stroke={cue} strokeWidth={2} />
-          <rect x={SAFE.x + 68} y={ys[i] - 10} width={180} height={20} rx={6} fill={paper} stroke={chrome} />
-          <rect x={SAFE.x + 80} y={ys[i] - 3} width={100} height={6} rx={3} fill={muted} />
+          <rect x={SAFE.x + 68} y={ys[i] - rowH / 2} width={180} height={rowH} rx={6} fill={paper} stroke={chrome} />
+          <rect x={SAFE.x + 68 + PAD.chrome} y={ys[i] - 3} width={100} height={6} rx={3} fill={muted} />
         </g>
       ))}
     </g>
@@ -623,8 +743,8 @@ function continuationTimeline(broken: boolean) {
 
 function continuationStepper(broken: boolean) {
   const n = 4
-  const span = SAFE.w - 48
-  const start = SAFE.x + 24
+  const r = 11
+  const { start, span } = rowLayout(SAFE.x, SAFE.w, r * 2)
   const cy = SAFE.y + SAFE.h / 2
   const xs = Array.from({ length: n }, (_, i) => start + (i / (n - 1)) * span)
   return (
@@ -632,7 +752,7 @@ function continuationStepper(broken: boolean) {
       {!broken && <line x1={xs[0]} y1={cy} x2={xs[n - 1]} y2={cy} stroke={cue} strokeWidth={3} strokeLinecap="round" />}
       {xs.map((x, i) => (
         <g key={i}>
-          <circle cx={x} cy={cy} r={11} fill={i <= 1 && !broken ? cue : paper} stroke={broken ? chrome : cue} strokeWidth={2} />
+          <circle cx={x} cy={cy} r={r} fill={i <= 1 && !broken ? cue : paper} stroke={broken ? chrome : cue} strokeWidth={2} />
           <rect x={x - 16} y={cy + 20} width={32} height={5} rx={2.5} fill={muted} />
         </g>
       ))}
@@ -643,9 +763,13 @@ function continuationStepper(broken: boolean) {
 function continuationChart(broken: boolean, points: [number, number][]) {
   const pts = points.slice(0, 5)
   const order = broken ? [0, 2, 1, 4, 3] : [0, 1, 2, 3, 4]
+  const plotX = SAFE.x + PAD.chrome
+  const plotY = SAFE.y + PAD.chrome
+  const plotW = SAFE.w - 2 * PAD.chrome
+  const plotH = SAFE.h - 2 * PAD.chrome
   const mapped = pts.map(([x, y]) => {
-    const nx = SAFE.x + ((x - 30) / 270) * SAFE.w
-    const ny = SAFE.y + 20 + ((y - 40) / 100) * (SAFE.h - 40)
+    const nx = plotX + ((x - 30) / 270) * plotW
+    const ny = plotY + ((y - 40) / 100) * plotH
     return [nx, ny] as [number, number]
   })
   const d = 'M ' + order.map((i) => `${mapped[i][0]} ${mapped[i][1]}`).join(' L ')
@@ -672,18 +796,22 @@ function continuationChart(broken: boolean, points: [number, number][]) {
 function continuationBreadcrumb(broken: boolean) {
   const n = 4
   const chipW = 44
+  const chipH = 16
   const gap = broken ? 16 : 10
   const chevron = broken ? 0 : 8
   const total = n * chipW + (n - 1) * (gap + chevron)
-  let x = SAFE.x + (SAFE.w - total) / 2
+  const barH = chipH + 2 * PAD.chrome
   const cy = SAFE.y + SAFE.h / 2
+  let x = SAFE.x + (SAFE.w - total) / 2
+  // Ensure first/last chips respect chrome if total is wide
+  if (x < SAFE.x + PAD.chrome) x = SAFE.x + PAD.chrome
   return (
     <g>
-      <rect x={SAFE.x} y={cy - 20} width={SAFE.w} height={40} rx={S.radius} fill={paper} stroke={chrome} />
+      <rect x={SAFE.x} y={cy - barH / 2} width={SAFE.w} height={barH} rx={S.radius} fill={paper} stroke={chrome} />
       {Array.from({ length: n }, (_, i) => {
         const el = (
           <g key={i}>
-            <rect x={x} y={cy - 8} width={chipW} height={16} rx={4} fill={i === n - 1 ? ink : chromeFill} />
+            <rect x={x} y={cy - chipH / 2} width={chipW} height={chipH} rx={4} fill={i === n - 1 ? ink : chromeFill} />
             {i < n - 1 && !broken && (
               <path
                 d={`M ${x + chipW + 3} ${cy - 4} L ${x + chipW + 8} ${cy} L ${x + chipW + 3} ${cy + 4}`}
@@ -721,32 +849,46 @@ function continuation(broken: boolean = false, demoIndex: number = 0) {
 /* ---------- 05 Common Fate — 4 distinct UI patterns ---------- */
 
 function commonFateSelect(broken: boolean) {
+  const rowH = 32
   const row = (y: number, chosenWhenIntact: boolean) => {
     const chosen = chosenWhenIntact && !broken
+    const x = SAFE.x + PAD.chrome
+    const w = SAFE.w - 2 * PAD.chrome
     return (
       <g>
         <rect
-          x={SAFE.x + 20}
+          x={x}
           y={y}
-          width={SAFE.w - 40}
-          height={24}
+          width={w}
+          height={rowH}
           rx={5}
           fill={chosen ? chromeFill : paper}
           stroke={chosen ? cue : chrome}
           style={{ transition: 'fill 0.4s ease, stroke 0.4s ease' }}
         />
-        <circle cx={SAFE.x + 36} cy={y + 12} r={6} fill={chosen ? cue : chrome} style={{ transition: 'fill 0.4s ease' }} />
-        <rect x={SAFE.x + 52} y={y + 8} width={100} height={7} rx={3.5} fill={chosen ? ink : muted} style={{ transition: 'fill 0.4s ease' }} />
+        <circle cx={x + PAD.chrome + 6} cy={y + rowH / 2} r={6} fill={chosen ? cue : chrome} style={{ transition: 'fill 0.4s ease' }} />
+        <rect
+          x={x + PAD.chrome + 22}
+          y={y + (rowH - 7) / 2}
+          width={100}
+          height={7}
+          rx={3.5}
+          fill={chosen ? ink : muted}
+          style={{ transition: 'fill 0.4s ease' }}
+        />
       </g>
     )
   }
+  const gap = 6
+  const blockH = 5 * rowH + 4 * gap
+  const top = SAFE.y + Math.max(0, (SAFE.h - blockH) / 2)
   return (
     <g>
-      {row(SAFE.y + 8, true)}
-      {row(SAFE.y + 38, true)}
-      {row(SAFE.y + 68, true)}
-      {row(SAFE.y + 104, false)}
-      {row(SAFE.y + 134, false)}
+      {row(top, true)}
+      {row(top + rowH + gap, true)}
+      {row(top + 2 * (rowH + gap), true)}
+      {row(top + 3 * (rowH + gap), false)}
+      {row(top + 4 * (rowH + gap), false)}
     </g>
   )
 }
@@ -784,15 +926,21 @@ function commonFateCards(broken: boolean) {
 }
 
 function commonFateCtas(broken: boolean) {
+  const btnW = 80
+  const btnH = 28
+  const { start, span } = rowLayout(SAFE.x, SAFE.w, btnW)
+  const xs = [start - btnW / 2, start + span / 2 - btnW / 2, start + span - btnW / 2]
+  const movingFlags = [true, true, false]
+  const cy = SAFE.y + SAFE.h / 2
   const btn = (x: number, moving: boolean) => {
     const dy = moving && !broken ? -10 : 0
     return (
       <g style={{ transform: `translateY(${dy}px)`, transition: 'transform 0.45s ease' }}>
         <rect
           x={x}
-          y={SAFE.y + SAFE.h / 2 - 14}
-          width={80}
-          height={28}
+          y={cy - btnH / 2}
+          width={btnW}
+          height={btnH}
           rx={8}
           fill={moving && !broken ? cue : paper}
           stroke={moving && !broken ? cue : chrome}
@@ -800,7 +948,7 @@ function commonFateCtas(broken: boolean) {
         />
         <rect
           x={x + 16}
-          y={SAFE.y + SAFE.h / 2 - 3}
+          y={cy - 3}
           width={48}
           height={6}
           rx={3}
@@ -812,39 +960,61 @@ function commonFateCtas(broken: boolean) {
   }
   return (
     <g>
-      {btn(SAFE.x + 16, true)}
-      {btn(SAFE.x + 108, true)}
-      {btn(SAFE.x + 200, false)}
+      {btn(xs[0], movingFlags[0])}
+      {btn(xs[1], movingFlags[1])}
+      {btn(xs[2], movingFlags[2])}
     </g>
   )
 }
 
 function commonFateHover(broken: boolean) {
+  const rowH = 36
   const item = (y: number, hot: boolean) => {
     const on = hot && !broken
+    const x = SAFE.x + PAD.chrome
+    const w = SAFE.w - 2 * PAD.chrome
     return (
       <g>
         <rect
-          x={SAFE.x + 24}
+          x={x}
           y={y}
-          width={SAFE.w - 48}
-          height={28}
+          width={w}
+          height={rowH}
           rx={6}
           fill={on ? chromeFill : paper}
           stroke={on ? cue : chrome}
           style={{ transition: 'fill 0.4s ease, stroke 0.4s ease' }}
         />
-        <rect x={SAFE.x + 40} y={y + 10} width={120} height={7} rx={3.5} fill={on ? ink : muted} style={{ transition: 'fill 0.4s ease' }} />
-        <rect x={SAFE.x + SAFE.w - 72} y={y + 8} width={24} height={12} rx={4} fill={on ? cue : chrome} style={{ transition: 'fill 0.4s ease' }} />
+        <rect
+          x={x + PAD.chrome}
+          y={y + (rowH - 7) / 2}
+          width={120}
+          height={7}
+          rx={3.5}
+          fill={on ? ink : muted}
+          style={{ transition: 'fill 0.4s ease' }}
+        />
+        <rect
+          x={x + w - PAD.chrome - 24}
+          y={y + (rowH - 12) / 2}
+          width={24}
+          height={12}
+          rx={4}
+          fill={on ? cue : chrome}
+          style={{ transition: 'fill 0.4s ease' }}
+        />
       </g>
     )
   }
+  const gap = 8
+  const blockH = 4 * rowH + 3 * gap
+  const top = SAFE.y + Math.max(0, (SAFE.h - blockH) / 2)
   return (
     <g>
-      {item(SAFE.y + 16, true)}
-      {item(SAFE.y + 52, true)}
-      {item(SAFE.y + 88, true)}
-      {item(SAFE.y + 124, false)}
+      {item(top, true)}
+      {item(top + rowH + gap, true)}
+      {item(top + 2 * (rowH + gap), true)}
+      {item(top + 3 * (rowH + gap), false)}
     </g>
   )
 }
@@ -889,6 +1059,10 @@ function figureGroundModal(broken: boolean) {
 }
 
 function figureGroundSheet(broken: boolean) {
+  const sheetX = SAFE.x + PAD.chrome
+  const sheetW = SAFE.w - 2 * PAD.chrome
+  const sheetY = broken ? SAFE.y + 100 : SAFE.y + 52
+  const sheetH = broken ? 52 : 100
   return (
     <g>
       <rect x={SAFE.x} y={SAFE.y} width={SAFE.w} height={SAFE.h} rx={S.radius} fill={chromeFill} />
@@ -904,17 +1078,33 @@ function figureGroundSheet(broken: boolean) {
         style={{ transition: 'opacity 0.4s ease' }}
       />
       <rect
-        x={SAFE.x + 20}
-        y={broken ? SAFE.y + 100 : SAFE.y + 56}
-        width={SAFE.w - 40}
-        height={broken ? 52 : 96}
+        x={sheetX}
+        y={sheetY}
+        width={sheetW}
+        height={sheetH}
         rx={12}
         fill={paper}
         stroke={chrome}
         style={{ transition: 'y 0.4s ease, height 0.4s ease' }}
       />
-      <rect x={SAFE.x + SAFE.w / 2 - 16} y={broken ? SAFE.y + 108 : SAFE.y + 64} width={32} height={4} rx={2} fill={chrome} />
-      <rect x={SAFE.x + 40} y={broken ? SAFE.y + 120 : SAFE.y + 80} width={100} height={8} rx={4} fill={ink} />
+      <rect
+        x={SAFE.x + SAFE.w / 2 - 16}
+        y={sheetY + PAD.chrome - 4}
+        width={32}
+        height={4}
+        rx={2}
+        fill={chrome}
+        style={{ transition: 'y 0.4s ease' }}
+      />
+      <rect
+        x={sheetX + PAD.chrome}
+        y={sheetY + PAD.chrome + 8}
+        width={100}
+        height={8}
+        rx={4}
+        fill={ink}
+        style={{ transition: 'y 0.4s ease' }}
+      />
     </g>
   )
 }
@@ -1050,27 +1240,35 @@ function symmetrySplit(broken: boolean, rowsN: number) {
 }
 
 function symmetrySettings(broken: boolean) {
-  const row = (y: number, mirror: boolean) => (
-    <g>
-      <rect x={SAFE.x + 24} y={y} width={SAFE.w - 48} height={28} rx={6} fill={paper} stroke={chrome} />
-      <rect x={SAFE.x + 40} y={y + 10} width={80} height={7} rx={3.5} fill={muted} />
-      <rect
-        x={SAFE.x + SAFE.w - 72}
-        y={y + 7}
-        width={32}
-        height={14}
-        rx={7}
-        fill={mirror && !broken ? cue : chrome}
-        style={{ transition: 'fill 0.4s ease' }}
-      />
-    </g>
-  )
+  const rowH = 36
+  const row = (y: number, mirror: boolean) => {
+    const x = SAFE.x + PAD.chrome
+    const w = SAFE.w - 2 * PAD.chrome
+    return (
+      <g>
+        <rect x={x} y={y} width={w} height={rowH} rx={6} fill={paper} stroke={chrome} />
+        <rect x={x + PAD.chrome} y={y + (rowH - 7) / 2} width={80} height={7} rx={3.5} fill={muted} />
+        <rect
+          x={x + w - PAD.chrome - 32}
+          y={y + (rowH - 14) / 2}
+          width={32}
+          height={14}
+          rx={7}
+          fill={mirror && !broken ? cue : chrome}
+          style={{ transition: 'fill 0.4s ease' }}
+        />
+      </g>
+    )
+  }
+  const gap = 8
+  const blockH = 4 * rowH + 3 * gap
+  const top = SAFE.y + Math.max(0, (SAFE.h - blockH) / 2)
   return (
     <g>
-      {row(SAFE.y + 20, true)}
-      {row(SAFE.y + 56, true)}
-      {row(SAFE.y + 92, !broken)}
-      {row(SAFE.y + 128, true)}
+      {row(top, true)}
+      {row(top + rowH + gap, true)}
+      {row(top + 2 * (rowH + gap), !broken)}
+      {row(top + 3 * (rowH + gap), true)}
     </g>
   )
 }
@@ -1079,11 +1277,12 @@ function symmetryBeforeAfter(broken: boolean) {
   const half = (SAFE.w - 16) / 2
   const h = 110
   const y = SAFE.y + (SAFE.h - h) / 2
+  const inset = PAD.chrome
   return (
     <g>
       <rect x={SAFE.x} y={y} width={half} height={h} rx={S.radius} fill={paper} stroke={chrome} />
-      <rect x={SAFE.x + 12} y={y + 16} width={half - 24} height={50} rx={5} fill={chromeFill} />
-      <rect x={SAFE.x + 12} y={y + 78} width={60} height={6} rx={3} fill={muted} />
+      <rect x={SAFE.x + inset} y={y + inset} width={half - inset * 2} height={50} rx={5} fill={chromeFill} />
+      <rect x={SAFE.x + inset} y={y + h - inset - 6} width={60} height={6} rx={3} fill={muted} />
       <rect
         x={SAFE.x + half + 16}
         y={broken ? y + 12 : y}
@@ -1094,7 +1293,18 @@ function symmetryBeforeAfter(broken: boolean) {
         stroke={chrome}
         style={{ transition: 'all 0.4s ease' }}
       />
-      <rect x={SAFE.x + half + 28} y={broken ? y + 28 : y + 16} width={half - 40} height={50} rx={5} fill={chromeFill} />
+      <rect
+        x={SAFE.x + half + 16 + (broken ? 12 : inset)}
+        y={broken ? y + 28 : y + inset}
+        width={broken ? half - 40 : half - inset * 2}
+        height={50}
+        rx={5}
+        fill={chromeFill}
+      />
+      {/* Mirror the bottom bar when cue is applied */}
+      {!broken && (
+        <rect x={SAFE.x + half + 16 + inset} y={y + h - inset - 6} width={60} height={6} rx={3} fill={muted} />
+      )}
       <line
         x1={SAFE.x + half + 8}
         y1={y}
@@ -1111,12 +1321,20 @@ function symmetryBeforeAfter(broken: boolean) {
 function symmetryPricing(broken: boolean, rowsN: number) {
   const panel = (x: number, y: number, w: number, h: number) => {
     const ticks = Array.from({ length: Math.min(rowsN, 3) }, (_, i) => (
-      <rect key={i} x={x + 12} y={y + h - 28 + i * 8} width={(w - 24) * (0.9 - i * 0.15)} height={5} rx={2.5} fill={i === 0 ? muted : chrome} />
+      <rect
+        key={i}
+        x={x + PAD.chrome}
+        y={y + h - PAD.chrome - 5 - (2 - i) * 10}
+        width={(w - 2 * PAD.chrome) * (0.9 - i * 0.15)}
+        height={5}
+        rx={2.5}
+        fill={i === 0 ? muted : chrome}
+      />
     ))
     return (
       <g>
         <rect x={x} y={y} width={w} height={h} rx={S.radius} fill={paper} stroke={chrome} />
-        <rect x={x + 12} y={y + 12} width={w - 24} height={h - 48} rx={5} fill={chromeFill} />
+        <rect x={x + PAD.chrome} y={y + PAD.chrome} width={w - 2 * PAD.chrome} height={h - 48} rx={5} fill={chromeFill} />
         {ticks}
       </g>
     )
@@ -1177,9 +1395,9 @@ function commonRegionCards(broken: boolean, numGroups: number) {
               strokeWidth={1.5}
               style={{ transition: 'fill 0.4s ease, stroke 0.4s ease' }}
             />
-            <rect x={x + 12} y={top + 16} width={Math.min(48, w - 24)} height={7} rx={3.5} fill={ink} />
-            <rect x={x + 12} y={top + 32} width={Math.min(36, w - 24)} height={5} rx={2.5} fill={muted} />
-            <rect x={x + 12} y={top + h - 28} width={Math.min(48, w - 24)} height={12} rx={4} fill={chromeFill} />
+            <rect x={x + PAD.chrome} y={top + PAD.chrome} width={Math.min(48, w - PAD.chrome * 2)} height={7} rx={3.5} fill={ink} />
+            <rect x={x + PAD.chrome} y={top + PAD.chrome + 16} width={Math.min(36, w - PAD.chrome * 2)} height={5} rx={2.5} fill={muted} />
+            <rect x={x + PAD.chrome} y={top + h - PAD.chrome - 12} width={Math.min(48, w - PAD.chrome * 2)} height={12} rx={4} fill={chromeFill} />
           </g>
         )
       })}
@@ -1219,30 +1437,36 @@ function commonRegionSidebar(broken: boolean, numGroups: number) {
 }
 
 function commonRegionFilters(broken: boolean) {
+  const chipW = 100
+  const chipH = 24
+  const barY = SAFE.y + 20
+  const barH = 112
+  const { start: startX, span: spanX } = rowLayout(SAFE.x, SAFE.w, chipW)
+  // 2-col grid: positions at 0 and 1 of a 2-item rowLayout
+  const col0 = startX - chipW / 2
+  const col1 = startX + spanX - chipW / 2
+  const y0 = barY + PAD.chrome
+  const y1 = barY + barH - PAD.chrome - chipH
   return (
     <g>
       <rect
         x={SAFE.x}
-        y={SAFE.y + 20}
+        y={barY}
         width={SAFE.w}
-        height={112}
+        height={barH}
         rx={S.radius}
         fill={broken ? 'none' : paper}
         stroke={broken ? 'none' : cue}
         strokeWidth={1.5}
         style={{ transition: 'fill 0.4s ease, stroke 0.4s ease' }}
       />
-      {[0, 1, 2, 3].map((i) => (
-        <rect
-          key={i}
-          x={SAFE.x + 20 + (i % 2) * 130}
-          y={SAFE.y + 40 + Math.floor(i / 2) * 36}
-          width={100}
-          height={24}
-          rx={12}
-          fill={chromeFill}
-          stroke={chrome}
-        />
+      {[
+        [col0, y0],
+        [col1, y0],
+        [col0, y1],
+        [col1, y1],
+      ].map(([x, y], i) => (
+        <rect key={i} x={x} y={y} width={chipW} height={chipH} rx={12} fill={chromeFill} stroke={chrome} />
       ))}
     </g>
   )
@@ -1252,10 +1476,10 @@ function commonRegionSettings(broken: boolean) {
   const section = (y: number, rows: number) => (
     <g>
       <rect
-        x={SAFE.x + 24}
+        x={SAFE.x + PAD.chrome}
         y={y}
-        width={SAFE.w - 48}
-        height={16 + rows * 22}
+        width={SAFE.w - 2 * PAD.chrome}
+        height={PAD.chrome + rows * 22 + 4}
         rx={S.radius}
         fill={broken ? 'none' : paper}
         stroke={broken ? 'none' : cue}
@@ -1263,13 +1487,21 @@ function commonRegionSettings(broken: boolean) {
         style={{ transition: 'fill 0.4s ease, stroke 0.4s ease' }}
       />
       {Array.from({ length: rows }, (_, i) => (
-        <rect key={i} x={SAFE.x + 40} y={y + 10 + i * 22} width={140} height={8} rx={4} fill={muted} />
+        <rect
+          key={i}
+          x={SAFE.x + PAD.chrome * 2}
+          y={y + PAD.chrome + i * 22}
+          width={140}
+          height={8}
+          rx={4}
+          fill={muted}
+        />
       ))}
     </g>
   )
   return (
     <g>
-      {section(SAFE.y + 8, 2)}
+      {section(SAFE.y + 4, 2)}
       {section(SAFE.y + 72, 3)}
     </g>
   )
@@ -1294,7 +1526,9 @@ function commonRegion(broken: boolean = false, demoIndex: number = 0) {
 /* ---------- 09 Connectedness — 4 distinct UI patterns ---------- */
 
 function connectednessStepper(broken: boolean) {
-  const cx = [SAFE.x + 28, SAFE.x + 100, SAFE.x + 172, SAFE.x + 244]
+  const r = 11
+  const { start, span } = rowLayout(SAFE.x, SAFE.w, r * 2)
+  const cx = Array.from({ length: 4 }, (_, i) => start + (i / 3) * span)
   const cy = SAFE.y + SAFE.h / 2
   return (
     <g>
@@ -1306,7 +1540,7 @@ function connectednessStepper(broken: boolean) {
       )}
       {cx.map((x, i) => (
         <g key={i}>
-          <circle cx={x} cy={cy} r={11} fill={i < 2 && !broken ? cue : paper} stroke={i < 2 && !broken ? cue : chrome} strokeWidth={2} />
+          <circle cx={x} cy={cy} r={r} fill={i < 2 && !broken ? cue : paper} stroke={i < 2 && !broken ? cue : chrome} strokeWidth={2} />
           <rect x={x - 16} y={cy + 20} width={32} height={5} rx={2.5} fill={muted} />
         </g>
       ))}
@@ -1315,15 +1549,17 @@ function connectednessStepper(broken: boolean) {
 }
 
 function connectednessBreadcrumb(broken: boolean) {
-  const xs = [SAFE.x + 36, SAFE.x + 110, SAFE.x + 184, SAFE.x + 258]
+  const chipW = 48
+  const { start, span } = rowLayout(SAFE.x, SAFE.w, chipW)
+  const xs = Array.from({ length: 4 }, (_, i) => start + (i / 3) * span)
   const cy = SAFE.y + SAFE.h / 2
   return (
     <g>
       {xs.map((x, i) => (
         <g key={i}>
-          <rect x={x - 24} y={cy - 10} width={48} height={20} rx={5} fill={i === xs.length - 1 ? ink : chromeFill} stroke={chrome} />
+          <rect x={x - chipW / 2} y={cy - 10} width={chipW} height={20} rx={5} fill={i === xs.length - 1 ? ink : chromeFill} stroke={chrome} />
           {i < xs.length - 1 && !broken && (
-            <line x1={x + 26} y1={cy} x2={xs[i + 1] - 26} y2={cy} stroke={cue} strokeWidth={2} />
+            <line x1={x + chipW / 2 + 2} y1={cy} x2={xs[i + 1] - chipW / 2 - 2} y2={cy} stroke={cue} strokeWidth={2} />
           )}
         </g>
       ))}
@@ -1332,22 +1568,37 @@ function connectednessBreadcrumb(broken: boolean) {
 }
 
 function connectednessRows(broken: boolean) {
-  const row = (y: number, linked: boolean) => (
-    <g>
-      <rect x={SAFE.x + 24} y={y} width={SAFE.w - 48} height={28} rx={6} fill={paper} stroke={chrome} />
-      <circle cx={SAFE.x + 44} cy={y + 14} r={7} fill={linked && !broken ? cue : chrome} />
-      <rect x={SAFE.x + 60} y={y + 10} width={120} height={7} rx={3.5} fill={muted} />
-      {linked && !broken && (
-        <line x1={SAFE.x + 44} y1={y + 28} x2={SAFE.x + 44} y2={y + 36} stroke={cue} strokeWidth={2} />
-      )}
-    </g>
-  )
+  const rowH = 36
+  const row = (y: number, linked: boolean) => {
+    const x = SAFE.x + PAD.chrome
+    const w = SAFE.w - 2 * PAD.chrome
+    return (
+      <g>
+        <rect x={x} y={y} width={w} height={rowH} rx={6} fill={paper} stroke={chrome} />
+        <circle cx={x + PAD.chrome + 7} cy={y + rowH / 2} r={7} fill={linked && !broken ? cue : chrome} />
+        <rect x={x + PAD.chrome + 24} y={y + (rowH - 7) / 2} width={120} height={7} rx={3.5} fill={muted} />
+        {linked && !broken && (
+          <line
+            x1={x + PAD.chrome + 7}
+            y1={y + rowH}
+            x2={x + PAD.chrome + 7}
+            y2={y + rowH + 8}
+            stroke={cue}
+            strokeWidth={2}
+          />
+        )}
+      </g>
+    )
+  }
+  const gap = 8
+  const blockH = 4 * rowH + 3 * gap
+  const top = SAFE.y + Math.max(0, (SAFE.h - blockH) / 2)
   return (
     <g>
-      {row(SAFE.y + 16, true)}
-      {row(SAFE.y + 52, true)}
-      {row(SAFE.y + 88, false)}
-      {row(SAFE.y + 124, false)}
+      {row(top, true)}
+      {row(top + rowH + gap, true)}
+      {row(top + 2 * (rowH + gap), false)}
+      {row(top + 3 * (rowH + gap), false)}
     </g>
   )
 }
