@@ -170,13 +170,14 @@ export function GuidedSession({
             </p>
             {slug === 'common-fate' && (
               <p className="mt-1 text-[12px] leading-relaxed" style={{ color: 'var(--ochre)' }}>
-                ⓘ This is the one principle about motion, so the dots drift continuously on their own —
-                that’s intentional, not a glitch. Every other principle only changes when you tap Break it.
+                ⓘ Common fate is about shared motion — elements that move together group together.
+                Highlight or selection alone is related UI state, not this principle. The abstract dots
+                drift on their own; in the mock, the cue is the shared slide.
               </p>
             )}
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <span
-                aria-hidden
+                aria-live="polite"
                 className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide"
                 style={{
                   background: broken
@@ -188,6 +189,7 @@ export function GuidedSession({
                 <span
                   className="h-1.5 w-1.5 rounded-full"
                   style={{ backgroundColor: broken ? 'var(--bad)' : 'var(--good)' }}
+                  aria-hidden
                 />
                 {broken ? 'Cue removed' : 'Cue applied'}
               </span>
