@@ -1,8 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { GalleryItem } from './gallery'
-import { PinLegend, RealBrowserFrame, RealImage } from './live-example'
+import { PinLegend, RealBrowserFrame, RealImage, RealPhoneFrame, type Device } from './live-example'
+import { REAL_SCREENS } from './real-screens'
 
 /* Fallback cover pool for principles that don't have a real screen wired up
    yet — keeps the tab still showing *something* sensible in the meantime. */
@@ -27,26 +28,91 @@ function hostnameOf(url: string) {
   }
 }
 
-export function RealGallery({ items }: { items: GalleryItem[] }) {
+function isMobileShot(item: GalleryItem) {
+  return Boolean(item.real && item.real.height > item.real.width)
+}
+
+/** Build the gallery list for the active device. Portrait shots → mobile;
+ * landscape → web. Always include the Live Example mobile shot when on mobile
+ * so principles with few/no portrait gallery entries still have a phone example. */
+function itemsForDevice(items: GalleryItem[], device: Device, slug: string): GalleryItem[] {
+  const filtered = items.filter((it) => (device === 'mobile' ? isMobileShot(it) : !isMobileShot(it) || !it.real))
+
+  if (device === 'mobile') {
+    const live = REAL_SCREENS[slug]?.mobile
+    if (live && !filtered.some((f) => f.real?.src === live.src)) {
+      return [
+        {
+          title: `${live.app} · live mobile`,
+          source: live.app,
+          url: live.sourceUrl,
+          thumb: 'form',
+          note: live.note,
+          real: live,
+        },
+        ...filtered,
+      ]
+    }
+  }
+
+  return filtered
+}
+
+export function RealGallery({
+  items,
+  slug,
+  device = 'web',
+}: {
+  items: GalleryItem[]
+  slug: string
+  device?: Device
+}) {
+  const visible = useMemo(() => itemsForDevice(items, device, slug), [items, device, slug])
   const [active, setActive] = useState(0)
-  if (items.length === 0) return null
-  const item = items[active]
+
+  useEffect(() => {
+    setActive(0)
+  }, [device, slug])
+
+  if (visible.length === 0) {
+    return (
+      <div
+        className="rounded-xl border p-5"
+        style={{ borderColor: 'var(--line)', backgroundColor: 'var(--paper)' }}
+      >
+        <p className="gd-eyebrow">
+          Seen in the wild — {device === 'mobile' ? 'mobile' : 'web'} examples
+        </p>
+        <p className="mt-3 text-[14px] leading-relaxed" style={{ color: 'var(--muted)' }}>
+          No {device === 'mobile' ? 'mobile' : 'web'} screens are wired for this principle yet. Switch
+          device above to see the other set.
+        </p>
+      </div>
+    )
+  }
+
+  const safeActive = Math.min(active, visible.length - 1)
+  const item = visible[safeActive]
   const real = item.real
+  const mobile = device === 'mobile'
 
   return (
     <div
       className="rounded-xl border p-5"
       style={{ borderColor: 'var(--line)', backgroundColor: 'var(--paper)' }}
     >
-      <p className="gd-eyebrow">Seen in the wild — 10 real examples</p>
+      <p className="gd-eyebrow">
+        Seen in the wild — {visible.length} {mobile ? 'mobile' : 'web'} example
+        {visible.length === 1 ? '' : 's'}
+      </p>
 
       {/* tabs */}
       <div role="tablist" aria-label="Choose an example" className="mt-3 flex flex-wrap gap-2">
-        {items.map((it, i) => {
-          const on = i === active
+        {visible.map((it, i) => {
+          const on = i === safeActive
           return (
             <button
-              key={it.title}
+              key={`${it.title}-${it.real?.src ?? i}`}
               type="button"
               role="tab"
               aria-selected={on}
@@ -86,21 +152,38 @@ export function RealGallery({ items }: { items: GalleryItem[] }) {
         </p>
 
         <div className="mt-5 flex flex-col items-center">
-          <RealBrowserFrame
-            ratio={real ? real.width / real.height : 16 / 10}
-            domain={hostnameOf(item.url)}
-          >
-            {real ? (
-              <RealImage real={real} />
-            ) : (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={PLACEHOLDER_COVERS[active % PLACEHOLDER_COVERS.length]}
-                alt={`${item.title} — a ${item.source} interface using this principle`}
-                className="h-full w-full object-cover"
-              />
-            )}
-          </RealBrowserFrame>
+          {mobile ? (
+            <div className="w-full max-w-[320px]">
+              <RealPhoneFrame ratio={real ? real.width / real.height : 9 / 19.5}>
+                {real ? (
+                  <RealImage real={real} />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={PLACEHOLDER_COVERS[safeActive % PLACEHOLDER_COVERS.length]}
+                    alt={`${item.title} — a ${item.source} interface using this principle`}
+                    className="h-full w-full object-cover"
+                  />
+                )}
+              </RealPhoneFrame>
+            </div>
+          ) : (
+            <RealBrowserFrame
+              ratio={real ? real.width / real.height : 16 / 10}
+              domain={hostnameOf(item.url)}
+            >
+              {real ? (
+                <RealImage real={real} />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={PLACEHOLDER_COVERS[safeActive % PLACEHOLDER_COVERS.length]}
+                  alt={`${item.title} — a ${item.source} interface using this principle`}
+                  className="h-full w-full object-cover"
+                />
+              )}
+            </RealBrowserFrame>
+          )}
           {real?.pins && real.pins.length > 0 && <PinLegend pins={real.pins} />}
         </div>
 

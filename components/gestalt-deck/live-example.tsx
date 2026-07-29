@@ -9,7 +9,7 @@ import { REAL_SCREENS, type RealScreen } from './real-screens'
    browser window (web) or phone frame (mobile). Real screens (sourced via
    Refero) are used where available; falls back to the drawn SVG Mock. */
 
-type Device = 'web' | 'mobile'
+export type Device = 'web' | 'mobile'
 
 export const LIVE_CAPTIONS: Record<string, string> = {
   proximity:
@@ -36,15 +36,20 @@ export function LiveExample({
   slug,
   label,
   caption,
+  device: deviceProp,
 }: {
   slug: string
   label: string
   caption: string
+  /** When provided by the parent, Live Example follows the shared Web/Mobile control. */
+  device?: Device
 }) {
   const realSet = REAL_SCREENS[slug]
   const hasWeb = Boolean(realSet?.web)
   const hasMobile = Boolean(realSet?.mobile)
-  const [device, setDevice] = useState<Device>(hasWeb ? 'web' : hasMobile ? 'mobile' : 'web')
+  const [localDevice, setLocalDevice] = useState<Device>(hasWeb ? 'web' : hasMobile ? 'mobile' : 'web')
+  const controlled = deviceProp !== undefined
+  const device = controlled ? deviceProp : localDevice
   const real = device === 'web' ? realSet?.web : realSet?.mobile
 
   return (
@@ -54,7 +59,9 @@ export function LiveExample({
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="gd-eyebrow">Live example — a real screen</p>
+          <p className="gd-eyebrow">
+            Live example — {device === 'mobile' ? 'a real mobile screen' : 'a real web screen'}
+          </p>
           <p
             className="mt-1 text-[14px] leading-relaxed"
             style={{ color: 'var(--ink)' }}
@@ -62,34 +69,36 @@ export function LiveExample({
             {caption}
           </p>
         </div>
-        <div
-          role="tablist"
-          aria-label="Choose a device"
-          className="flex gap-1 rounded-full border p-1"
-          style={{ borderColor: 'var(--line)' }}
-        >
-          {(['web', 'mobile'] as Device[]).map((d) => {
-            const on = device === d
-            const available = d === 'web' ? hasWeb : hasMobile
-            return (
-              <button
-                key={d}
-                type="button"
-                role="tab"
-                aria-selected={on}
-                disabled={!available}
-                onClick={() => available && setDevice(d)}
-                className="gd-focus rounded-full px-3 py-1 text-[12px] font-semibold capitalize transition-colors disabled:cursor-not-allowed disabled:opacity-40"
-                style={{
-                  backgroundColor: on ? 'var(--ochre)' : 'transparent',
-                  color: on ? 'var(--paper)' : 'var(--muted)',
-                }}
-              >
-                {d === 'web' ? 'Web screen' : 'Mobile screen'}
-              </button>
-            )
-          })}
-        </div>
+        {!controlled && (
+          <div
+            role="tablist"
+            aria-label="Choose a device"
+            className="flex gap-1 rounded-full border p-1"
+            style={{ borderColor: 'var(--line)' }}
+          >
+            {(['web', 'mobile'] as Device[]).map((d) => {
+              const on = device === d
+              const available = d === 'web' ? hasWeb : hasMobile
+              return (
+                <button
+                  key={d}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  disabled={!available}
+                  onClick={() => available && setLocalDevice(d)}
+                  className="gd-focus rounded-full px-3 py-1 text-[12px] font-semibold capitalize transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+                  style={{
+                    backgroundColor: on ? 'var(--ochre)' : 'transparent',
+                    color: on ? 'var(--paper)' : 'var(--muted)',
+                  }}
+                >
+                  {d === 'web' ? 'Web screen' : 'Mobile screen'}
+                </button>
+              )
+            })}
+          </div>
+        )}
       </div>
 
       <div className="mt-5 flex flex-col items-center">

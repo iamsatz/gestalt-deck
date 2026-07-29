@@ -6,7 +6,8 @@ import { Explainer } from './explainer'
 import { GuidedSession } from './guided-session'
 import { RealGallery } from './real-gallery'
 import { GALLERY } from './gallery'
-import { LiveExample, LIVE_CAPTIONS } from './live-example'
+import { LiveExample, LIVE_CAPTIONS, type Device } from './live-example'
+import { REAL_SCREENS } from './real-screens'
 
 function ChevronIcon({ open }: { open: boolean }) {
   return (
@@ -26,7 +27,7 @@ function ChevronIcon({ open }: { open: boolean }) {
 /* One continuous flow per principle — no top-level tab switch:
    practice first, a quick check baked into that same practice, then an
    optional "go deeper" accordion holding the fuller explainer, real
-   live examples, and the 10-example gallery. */
+   live examples, and the gallery. */
 export function PrincipleSection({
   p,
   completed = false,
@@ -39,6 +40,13 @@ export function PrincipleSection({
   onComplete?: () => void
 }) {
   const [open, setOpen] = useState(false)
+  const realSet = REAL_SCREENS[p.slug]
+  const gallery = GALLERY[p.slug] ?? []
+  const hasWeb =
+    Boolean(realSet?.web) || gallery.some((it) => it.real && it.real.height <= it.real.width)
+  const hasMobile =
+    Boolean(realSet?.mobile) || gallery.some((it) => it.real && it.real.height > it.real.width)
+  const [device, setDevice] = useState<Device>(hasWeb ? 'web' : 'mobile')
 
   return (
     <section
@@ -47,7 +55,6 @@ export function PrincipleSection({
       style={{ borderColor: 'var(--line)' }}
       aria-labelledby={`${p.slug}-title`}
     >
-      {/* header */}
       <div className="flex flex-wrap items-baseline justify-between gap-4">
         <div className="flex items-baseline gap-4">
           <span className="gd-display text-5xl sm:text-6xl" style={{ color: 'var(--ochre)' }}>
@@ -69,7 +76,9 @@ export function PrincipleSection({
             className="gd-focus inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[12px] font-semibold transition-colors"
             style={{
               borderColor: completed ? 'var(--good)' : 'var(--line)',
-              backgroundColor: completed ? 'color-mix(in srgb, var(--good) 12%, var(--paper))' : 'var(--paper)',
+              backgroundColor: completed
+                ? 'color-mix(in srgb, var(--good) 12%, var(--paper))'
+                : 'var(--paper)',
               color: completed ? 'var(--good)' : 'var(--muted)',
             }}
           >
@@ -79,7 +88,6 @@ export function PrincipleSection({
         )}
       </div>
 
-      {/* reference definition */}
       <p
         className="mt-4 max-w-2xl text-pretty text-[17px] leading-relaxed"
         style={{ color: 'var(--muted)' }}
@@ -87,12 +95,10 @@ export function PrincipleSection({
         {p.definition}
       </p>
 
-      {/* practice, front and center */}
       <div className="mt-8">
         <GuidedSession slug={p.slug} name={p.name} onComplete={onComplete} />
       </div>
 
-      {/* optional depth */}
       <div
         className="mt-6 overflow-hidden rounded-xl border"
         style={{ borderColor: 'var(--line)', backgroundColor: 'var(--paper)' }}
@@ -115,30 +121,63 @@ export function PrincipleSection({
         {open && (
           <div className="border-t px-5 py-6" style={{ borderColor: 'var(--line)' }}>
             <Explainer eli10={p.eli10} slug={p.slug} />
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-[13px] leading-relaxed" style={{ color: 'var(--muted)' }}>
+                Real screens below follow this device — Mobile shows phone examples, Web shows
+                desktop.
+              </p>
+              <div
+                role="tablist"
+                aria-label="Choose a device for live example and gallery"
+                className="flex gap-1 rounded-full border p-1"
+                style={{ borderColor: 'var(--line)' }}
+              >
+                {(['web', 'mobile'] as Device[]).map((d) => {
+                  const on = device === d
+                  const available = d === 'web' ? hasWeb : hasMobile
+                  return (
+                    <button
+                      key={d}
+                      type="button"
+                      role="tab"
+                      aria-selected={on}
+                      disabled={!available}
+                      onClick={() => available && setDevice(d)}
+                      className="gd-focus rounded-full px-3 py-1 text-[12px] font-semibold capitalize transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+                      style={{
+                        backgroundColor: on ? 'var(--ochre)' : 'transparent',
+                        color: on ? 'var(--paper)' : 'var(--muted)',
+                      }}
+                    >
+                      {d === 'web' ? 'Web screen' : 'Mobile screen'}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
             <div className="mt-4">
               <LiveExample
                 slug={p.slug}
                 label={p.mockLabel}
                 caption={LIVE_CAPTIONS[p.slug] ?? p.mockLabel}
+                device={device}
               />
             </div>
             <div className="mt-4">
-              <RealGallery items={GALLERY[p.slug] ?? []} />
+              <RealGallery items={gallery} slug={p.slug} device={device} />
             </div>
           </div>
         )}
       </div>
 
-      {/* closing — one-line check */}
       <div className="mt-10 border-t pt-8" style={{ borderColor: 'var(--line)' }}>
         <p className="gd-eyebrow">Your eye asks · one-line check</p>
         <p className="mt-2 text-[14px] leading-relaxed" style={{ color: 'var(--muted)' }}>
           When this principle is working, your eye answers:
         </p>
-        <p
-          className="gd-display mt-2 text-3xl sm:text-4xl"
-          style={{ color: 'var(--ink)' }}
-        >
+        <p className="gd-display mt-2 text-3xl sm:text-4xl" style={{ color: 'var(--ink)' }}>
           {p.eyeAsks}
         </p>
       </div>
