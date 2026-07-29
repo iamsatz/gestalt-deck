@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import type { GalleryItem } from './gallery'
-import { RealBrowserFrame, RealImage } from './live-example'
+import { PinLegend, RealBrowserFrame, RealImage } from './live-example'
 
 /* Fallback cover pool for principles that don't have a real screen wired up
    yet — keeps the tab still showing *something* sensible in the meantime. */
@@ -85,7 +85,7 @@ export function RealGallery({ items }: { items: GalleryItem[] }) {
           {real?.note ?? item.note}
         </p>
 
-        <div className="mt-5 flex justify-center">
+        <div className="mt-5 flex flex-col items-center">
           <RealBrowserFrame
             ratio={real ? real.width / real.height : 16 / 10}
             domain={hostnameOf(item.url)}
@@ -101,6 +101,7 @@ export function RealGallery({ items }: { items: GalleryItem[] }) {
               />
             )}
           </RealBrowserFrame>
+          {real?.pins && real.pins.length > 0 && <PinLegend pins={real.pins} />}
         </div>
 
         <p className="mt-3 text-center text-[12px]">

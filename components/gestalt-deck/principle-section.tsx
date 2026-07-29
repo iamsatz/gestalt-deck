@@ -129,9 +129,12 @@ export function PrincipleSection({
         )}
       </div>
 
-      {/* closing */}
-      <div className="mt-10">
-        <p className="gd-eyebrow">Your eye asks:</p>
+      {/* closing — one-line check */}
+      <div className="mt-10 border-t pt-8" style={{ borderColor: 'var(--line)' }}>
+        <p className="gd-eyebrow">Your eye asks · one-line check</p>
+        <p className="mt-2 text-[14px] leading-relaxed" style={{ color: 'var(--muted)' }}>
+          When this principle is working, your eye answers:
+        </p>
         <p
           className="gd-display mt-2 text-3xl sm:text-4xl"
           style={{ color: 'var(--ink)' }}

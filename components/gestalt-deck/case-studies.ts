@@ -63,7 +63,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       },
       {
         slug: 'similarity',
-        rating: 'mixed',
+        rating: 'bad',
         note:
           'Same-shaped buttons in two fills is smart: solid blue "Sign up for free" reads as primary, outlined "Get a demo" as secondary. But the top-right "Get started" is ALSO solid blue — two identical-looking primaries make the eye ask "which is the real one?"',
         pin: { xPct: 90, yPct: 10 },
@@ -158,7 +158,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       },
       {
         slug: 'common-region',
-        rating: 'mixed',
+        rating: 'bad',
         note:
           'Each card sits on its own faint tinted panel — the right idea — but the fill is so pale the fence barely reads. Proximity and the solid buttons are doing most of the grouping; a hair more contrast on the card background would let common region pull its weight.',
         pin: { xPct: 15, yPct: 60 },
@@ -202,7 +202,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       },
       {
         slug: 'proximity',
-        rating: 'mixed',
+        rating: 'bad',
         note:
           'Each voice\'s name sits far left while its language tag is pushed to the far right, with a wide empty gap between. On a screen this wide, proximity is fighting you — the eye has to travel to bind a voice to its language instead of reading them as one unit.',
         pin: { xPct: 63, yPct: 35 },
@@ -246,7 +246,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       },
       {
         slug: 'figure-ground',
-        rating: 'mixed',
+        rating: 'bad',
         note:
           'The saturated-orange "Upgrade now" button is the single loudest figure on an otherwise calm grey page — but it\'s an upsell, not the user\'s task. The eye is pulled to "buy" before it reaches the data the person actually came to read.',
         pin: { xPct: 9, yPct: 88 },
@@ -290,7 +290,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       },
       {
         slug: 'symmetry',
-        rating: 'mixed',
+        rating: 'bad',
         note:
           'The "Shopping List" title hugs the top-left, but the illustration, message, and button are all centered. Two different alignment axes means the eye has no single line to travel down — the screen feels slightly off-balance for want of one shared edge.',
         pin: { xPct: 22, yPct: 14 },
@@ -334,7 +334,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       },
       {
         slug: 'connectedness',
-        rating: 'mixed',
+        rating: 'bad',
         note:
           'The steps are stacked and boxed together, but nothing chains them — no connecting line or number marks them as an ordered 1 → 2 → 3 sequence. You infer the order purely from vertical position; a stepper line would make the progression explicit.',
         pin: { xPct: 22, yPct: 46 },
@@ -378,7 +378,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       },
       {
         slug: 'figure-ground',
-        rating: 'mixed',
+        rating: 'bad',
         note:
           'Both real actions — "Add airport" and "Log out" — are light grey on white, so neither lifts off the page as a figure. The one thing you\'re meant to click recedes into the background instead of standing forward.',
         pin: { xPct: 18, yPct: 66 },
@@ -422,7 +422,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       },
       {
         slug: 'similarity',
-        rating: 'mixed',
+        rating: 'bad',
         note:
           'The first two fields are tinted pale blue while the password field is plain white. They\'re the same kind of control, but the mismatched fill quietly suggests they behave differently — similarity broken for no real reason.',
         pin: { xPct: 50, yPct: 38 },
@@ -466,7 +466,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       },
       {
         slug: 'proximity',
-        rating: 'mixed',
+        rating: 'bad',
         note:
           'The "FILTER DISABLED" badge floats between the filter row and the first post — but it sits closer to LA Legault\'s post than to the filters it actually describes. Proximity misfiles it, so it reads as if it belongs to the post.',
         pin: { xPct: 55, yPct: 28 },
@@ -510,7 +510,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       },
       {
         slug: 'similarity',
-        rating: 'mixed',
+        rating: 'bad',
         note:
           'The promotional "Cart Cash" bar top-right is the same green as the "+ Add" buttons. One colour is carrying two unrelated meanings — a marketing upsell and the core add-to-cart action — so the eye can\'t use green as a reliable "this is how you buy" signal.',
         pin: { xPct: 85, yPct: 8 },
@@ -554,7 +554,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       },
       {
         slug: 'similarity',
-        rating: 'mixed',
+        rating: 'bad',
         note:
           'Look closer and the chips actually encode two things at once — size and a 3-inch vs 4-inch inseam — but every chip is styled identically with no grouping between the two families. Similarity flattens a two-part choice into one confusing wall to scan.',
         pin: { xPct: 82, yPct: 76 },
@@ -598,7 +598,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       },
       {
         slug: 'similarity',
-        rating: 'mixed',
+        rating: 'bad',
         note:
           'The little green pill-markers dotted through the grid are the same green as the Yoga events. Because colour is the grouping cue, a quick glance can\'t tell a lightweight marker from a real green event — one hue is overloaded with two meanings.',
         pin: { xPct: 39, yPct: 47 },
@@ -642,7 +642,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       },
       {
         slug: 'figure-ground',
-        rating: 'mixed',
+        rating: 'bad',
         note:
           'The background is tinted from the album art — atmospheric, but it drops the contrast on everything except the play button. The shuffle and repeat icons nearly dissolve into the brown ground, so the secondary controls are hard to find.',
         pin: { xPct: 12, yPct: 57 },
@@ -686,7 +686,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       },
       {
         slug: 'figure-ground',
-        rating: 'mixed',
+        rating: 'bad',
         note:
           'Checkout (black) and PayPal (outlined) are the same pill size, stacked directly on top of each other. Two near-equal figures compete, so the single primary path is less obvious than it should be at the most important moment.',
         pin: { xPct: 77, yPct: 82 },
@@ -730,7 +730,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       },
       {
         slug: 'continuation',
-        rating: 'mixed',
+        rating: 'bad',
         note:
           'The three columns are styled identically — same header, same background, no arrows or colour gradient — so nothing visually signals that work flows To Do → Doing → Done. You rely entirely on the labels and convention to feel the direction.',
         pin: { xPct: 50, yPct: 23 },
@@ -774,7 +774,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       },
       {
         slug: 'similarity',
-        rating: 'mixed',
+        rating: 'bad',
         note:
           'Two of the column headers (Amount, Redemptions) are a lighter grey than the others. That break in the uniform header row implies some columns matter less than the rest — a hierarchy that doesn\'t actually exist, so it just reads as accidental inconsistency.',
         pin: { xPct: 47, yPct: 26 },
@@ -818,7 +818,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       },
       {
         slug: 'common-region',
-        rating: 'mixed',
+        rating: 'bad',
         note:
           'The round video note floats frameless directly on the wallpaper, while the other video sits inside a rounded frame. Two media messages, two different container treatments — so the boundary of "a message" is defined inconsistently from one to the next.',
         pin: { xPct: 65, yPct: 48 },
@@ -862,7 +862,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       },
       {
         slug: 'similarity',
-        rating: 'mixed',
+        rating: 'bad',
         note:
           '"Order ride instead" and "Dismiss" sit side by side in the identical plain-text style. One spends money and one is harmless, but similarity flattens them into peers — so a consequential action looks like a throwaway one.',
         pin: { xPct: 30, yPct: 71 },
@@ -906,7 +906,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       },
       {
         slug: 'figure-ground',
-        rating: 'mixed',
+        rating: 'bad',
         note:
           'But the illustration is so large it fills the viewport and pushes the one useful control — the "Go home" button — below the fold. The decorative figure outranks the functional one, so recovery is the hardest thing to find.',
         pin: { xPct: 50, yPct: 91 },

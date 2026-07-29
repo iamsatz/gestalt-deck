@@ -28,9 +28,13 @@ const vis = (kind: 'mock' | 'abstract', slug: string, demoIndex: number, broken 
 export const QUIZZES: Record<string, QuizItem[]> = {
   proximity: [
     {
-      q: 'Two labels sit close, a wide gap, then a third. How many groups?',
+      q: 'Six chips sit in three tight pairs with wide gaps between. How many groups?',
       visual: vis('abstract', 'proximity', 0),
-      options: [ok('Two', 'The gap draws the boundary.'), no('Three', 'Only the far one is separate.'), no('One', 'The gap splits them.')],
+      options: [
+        no('Two', 'Count the gaps — there are two wide ones, making three clusters.'),
+        ok('Three', 'Each tight pair is one group; the wide gaps draw the boundaries.'),
+        no('One', 'The gaps split them into separate clusters.'),
+      ],
     },
     {
       q: 'Which cue is doing the grouping here?',
@@ -43,7 +47,7 @@ export const QUIZZES: Record<string, QuizItem[]> = {
       options: [ok('Increase the gap', 'Space is the fence.'), no('Recolour one', 'That is similarity, not proximity.'), no('Add a border', 'That is common region.')],
     },
     {
-      q: 'Nav links are evenly spaced from the logo. How does the logo read?',
+      q: 'Nav links sit after a larger gap from the logo. How does the logo read?',
       visual: vis('mock', 'proximity', 2),
       options: [no('Part of the links', 'Even spacing would fuse them.'), ok('As its own item', 'A larger gap sets it apart.'), no('Hidden', 'Spacing does not hide it.')],
     },
@@ -53,19 +57,23 @@ export const QUIZZES: Record<string, QuizItem[]> = {
       options: [ok('Three groups', 'Gutters separate the columns.'), no('One long list', 'The gutters break that up.'), no('Unrelated links', 'Within a column they group.')],
     },
     {
-      q: 'A caption hugs its photo, far from the next photo. It belongs to…',
+      q: 'List rows clump into sections with wider gaps between clumps. A row belongs to…',
       visual: vis('mock', 'proximity', 3),
-      options: [no('Both photos', 'It is far from the second.'), ok('The near photo', 'Proximity assigns ownership.'), no('Neither', 'It clearly hugs one.')],
+      options: [no('Every section', 'It sits inside one clump.'), ok('Its nearest section', 'Proximity assigns ownership.'), no('Neither', 'It clearly hugs one.')],
     },
     {
-      q: 'Uniform spacing across eight dots produces…',
+      q: 'The same six dots, now evenly spaced. How many groups?',
       visual: vis('abstract', 'proximity', 0, true),
-      options: [ok('One group', 'No gap means no split.'), no('Four pairs', 'That needs uneven spacing.'), no('Two halves', 'Nothing marks a middle.')],
+      options: [ok('One group', 'No gap means no split.'), no('Three pairs', 'That needs uneven spacing.'), no('Two halves', 'Nothing marks a middle.')],
     },
     {
-      q: 'Toolbar icons: 3 tight, gap, 3 tight. The user reads…',
+      q: 'Toolbar chips: three tight pairs with gaps between. The user reads…',
       visual: vis('mock', 'proximity', 0),
-      options: [no('Six unrelated tools', 'The gap groups them.'), ok('Two tool sets', 'Spacing sorts them in two.'), no('One toolbar blob', 'The gap prevents that.')],
+      options: [
+        no('Six unrelated tools', 'The gaps group them.'),
+        ok('Three tool sets', 'Each pair is a set; spacing sorts them.'),
+        no('One toolbar blob', 'The gaps prevent that.'),
+      ],
     },
     {
       q: 'Which is the cheapest way to show two settings are related?',
@@ -78,9 +86,13 @@ export const QUIZZES: Record<string, QuizItem[]> = {
   ],
   similarity: [
     {
-      q: 'One red button among grey ones reads as…',
+      q: 'Left tools share one colour; right tools share another. Readers see…',
       visual: vis('mock', 'similarity', 0),
-      options: [no('Featured', 'Red signals caution first.'), ok('Destructive', 'Colour carries the warning.'), no('Disabled', 'Disabled desaturates instead.')],
+      options: [
+        no('Six unrelated buttons', 'Matching colour binds each side.'),
+        ok('Two tool sets', 'Shared colour is the grouping cue.'),
+        no('One toolbar blob', 'Colour splits them.'),
+      ],
     },
     {
       q: 'Alternating column colours in a grid make you read…',
@@ -96,9 +108,9 @@ export const QUIZZES: Record<string, QuizItem[]> = {
       options: [no('Colour', 'Colour is a classic cue.'), no('Size', 'Size groups too.'), ok('Distance', 'Distance is proximity.')],
     },
     {
-      q: 'Scattered red crayons still read as a set because…',
+      q: 'Matching colour badges still read as a set because…',
       visual: vis('abstract', 'similarity', 3),
-      options: [ok('They match', 'Similarity beats location.'), no('They touch', 'They are spread out.'), no('They are boxed', 'No boundary here.')],
+      options: [ok('They match', 'Similarity beats location.'), no('They touch', 'They can be spread out.'), no('They are boxed', 'No boundary needed.')],
     },
     {
       q: 'To break a similarity group, you…',
@@ -106,14 +118,14 @@ export const QUIZZES: Record<string, QuizItem[]> = {
       options: [no('Move one closer', 'That mixes in proximity.'), ok('Change one trait', 'Differ colour/shape/size.'), no('Add a caption', 'Text does not regroup them.')],
     },
     {
-      q: 'Same-size avatars down a list read as…',
+      q: 'Same-size icons in a toolbar read as…',
       visual: vis('mock', 'similarity', 1),
       options: [ok('Peers of one kind', 'Shared size equalises them.'), no('A ranking', 'Nothing implies order.'), no('Unrelated', 'Matching binds them.')],
     },
     {
-      q: 'Icons drawn in one stroke style feel…',
+      q: 'Hollow vs filled icons in a menu feel…',
       visual: vis('mock', 'similarity', 2),
-      options: [no('Random', 'Consistency prevents that.'), ok('Like one family', 'Shared style groups them.'), no('Clickable only', 'Style is not affordance.')],
+      options: [no('Random', 'Consistency prevents that.'), ok('Like two families', 'Shared fill mode groups them.'), no('Clickable only', 'Style is not affordance.')],
     },
     {
       q: 'Which is stronger for grouping scattered items, similarity or proximity?',

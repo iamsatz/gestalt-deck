@@ -100,11 +100,12 @@ function proximityChips(broken: boolean, groupSizes: number[]) {
   const span = SAFE.w - 24
   const start = SAFE.x + 12
   const chips = groupPositions(groupSizes, broken, start, span)
-  const w = fit(chips.length, span, S.chip)
+  const barH = 64
+  const w = Math.min(22, fit(chips.length, span, S.chip))
   const cy = SAFE.y + SAFE.h / 2
   return (
     <g>
-      <rect x={SAFE.x} y={cy - 28} width={SAFE.w} height={56} rx={S.radius} fill={paper} stroke={chrome} />
+      <rect x={SAFE.x} y={cy - barH / 2} width={SAFE.w} height={barH} rx={S.radius} fill={paper} stroke={chrome} />
       {chips.map(({ pos }, i) => (
         <g key={i}>
           <rect
@@ -112,17 +113,17 @@ function proximityChips(broken: boolean, groupSizes: number[]) {
             y={cy - w / 2}
             width={w}
             height={w}
-            rx={6}
+            rx={5}
             fill={paper}
             stroke={chrome}
             style={{ transition: 'x 0.4s ease' }}
           />
           <rect
             x={pos - w / 2 + 4}
-            y={cy - 3}
+            y={cy - 2.5}
             width={w - 8}
-            height={6}
-            rx={3}
+            height={5}
+            rx={2.5}
             fill={muted}
             style={{ transition: 'x 0.4s ease' }}
           />
@@ -133,8 +134,8 @@ function proximityChips(broken: boolean, groupSizes: number[]) {
 }
 
 function proximityForm(broken: boolean, groupSizes: number[]) {
-  const span = SAFE.h - 36
-  const start = SAFE.y + 10
+  const span = SAFE.h - 52
+  const start = SAFE.y + 24
   const rows = groupPositions(groupSizes, broken, start, span)
   const h = fit(rows.length, span, 14, 10)
   const cardW = 200
@@ -145,7 +146,7 @@ function proximityForm(broken: boolean, groupSizes: number[]) {
       {rows.map(({ pos, isFirstInGroup }, i) => (
         <g key={i}>
           {isFirstInGroup && (
-            <rect x={cardX + 16} y={pos - 8} width={36} height={3} rx={1.5} fill={muted} style={{ transition: 'y 0.4s ease' }} />
+            <rect x={cardX + 16} y={pos - 10} width={36} height={3} rx={1.5} fill={muted} style={{ transition: 'y 0.4s ease' }} />
           )}
           <rect
             x={cardX + 16}
@@ -301,31 +302,33 @@ function similarityToolbar(broken: boolean, by: SimilarityTrait) {
 }
 
 function similarityMenu(broken: boolean, by: SimilarityTrait) {
+  const rowH = 24
+  const gap = 6
   const row = (y: number, marked: boolean) => {
     const icon =
       by === 'size' ? (
-        <circle cx={SAFE.x + 52} cy={y + 13} r={marked && !broken ? 8 : 5} fill={ink} style={{ transition: 'r 0.4s ease' }} />
+        <circle cx={SAFE.x + 52} cy={y + 12} r={marked && !broken ? 7 : 5} fill={ink} style={{ transition: 'r 0.4s ease' }} />
       ) : by === 'fillMode' ? (
-        <circle cx={SAFE.x + 52} cy={y + 13} r={6} fill={marked && !broken ? 'none' : ink} stroke={ink} strokeWidth={1.5} style={{ transition: 'fill 0.4s ease' }} />
+        <circle cx={SAFE.x + 52} cy={y + 12} r={5.5} fill={marked && !broken ? 'none' : ink} stroke={ink} strokeWidth={1.5} style={{ transition: 'fill 0.4s ease' }} />
       ) : (
-        <circle cx={SAFE.x + 52} cy={y + 13} r={6} fill={marked && !broken ? cue : ink} style={{ transition: 'fill 0.4s ease' }} />
+        <circle cx={SAFE.x + 52} cy={y + 12} r={5.5} fill={marked && !broken ? cue : ink} style={{ transition: 'fill 0.4s ease' }} />
       )
     return (
       <g>
-        <rect x={SAFE.x + 28} y={y} width={236} height={26} rx={6} fill={paper} stroke={chrome} />
+        <rect x={SAFE.x + 28} y={y} width={236} height={rowH} rx={6} fill={paper} stroke={chrome} />
         {icon}
-        <rect x={SAFE.x + 68} y={y + 9} width={140} height={7} rx={3.5} fill={muted} />
+        <rect x={SAFE.x + 68} y={y + 8} width={140} height={7} rx={3.5} fill={muted} />
       </g>
     )
   }
-  const top = SAFE.y + 8
+  const top = SAFE.y + 12
   return (
     <g>
       {row(top, true)}
-      {row(top + 30, false)}
-      {row(top + 60, true)}
-      {row(top + 90, false)}
-      {row(top + 120, true)}
+      {row(top + rowH + gap, false)}
+      {row(top + 2 * (rowH + gap), true)}
+      {row(top + 3 * (rowH + gap), false)}
+      {row(top + 4 * (rowH + gap), true)}
     </g>
   )
 }
@@ -667,20 +670,23 @@ function continuationChart(broken: boolean, points: [number, number][]) {
 }
 
 function continuationBreadcrumb(broken: boolean) {
-  const labels = [48, 48, 48, 48]
-  const gap = broken ? 28 : 12
-  let x = SAFE.x + 16
+  const n = 4
+  const chipW = 44
+  const gap = broken ? 16 : 10
+  const chevron = broken ? 0 : 8
+  const total = n * chipW + (n - 1) * (gap + chevron)
+  let x = SAFE.x + (SAFE.w - total) / 2
   const cy = SAFE.y + SAFE.h / 2
   return (
     <g>
       <rect x={SAFE.x} y={cy - 20} width={SAFE.w} height={40} rx={S.radius} fill={paper} stroke={chrome} />
-      {labels.map((w, i) => {
+      {Array.from({ length: n }, (_, i) => {
         const el = (
           <g key={i}>
-            <rect x={x} y={cy - 8} width={w} height={16} rx={4} fill={i === labels.length - 1 ? ink : chromeFill} />
-            {i < labels.length - 1 && !broken && (
+            <rect x={x} y={cy - 8} width={chipW} height={16} rx={4} fill={i === n - 1 ? ink : chromeFill} />
+            {i < n - 1 && !broken && (
               <path
-                d={`M ${x + w + 4} ${cy - 4} L ${x + w + 10} ${cy} L ${x + w + 4} ${cy + 4}`}
+                d={`M ${x + chipW + 3} ${cy - 4} L ${x + chipW + 8} ${cy} L ${x + chipW + 3} ${cy + 4}`}
                 fill="none"
                 stroke={cue}
                 strokeWidth={1.5}
@@ -689,7 +695,7 @@ function continuationBreadcrumb(broken: boolean) {
             )}
           </g>
         )
-        x += w + gap + (broken ? 0 : 8)
+        x += chipW + gap + chevron
         return el
       })}
     </g>
@@ -746,22 +752,33 @@ function commonFateSelect(broken: boolean) {
 }
 
 function commonFateCards(broken: boolean) {
+  const cardW = 64
+  const cardH = 80
+  const gap = 12
+  const count = 4
+  const total = count * cardW + (count - 1) * gap
+  const origin = SAFE.x + (SAFE.w - total) / 2
   const card = (x: number, moving: boolean) => {
-    const dx = moving && !broken ? 18 : 0
+    const dx = moving && !broken ? 8 : 0
     return (
       <g style={{ transform: `translateX(${dx}px)`, transition: 'transform 0.5s ease' }}>
-        <rect x={x} y={SAFE.y + 34} width={S.card.w} height={S.card.h} rx={S.radius} fill={paper} stroke={moving && !broken ? cue : chrome} />
-        <rect x={x + 10} y={SAFE.y + 44} width={S.card.w - 20} height={32} rx={5} fill={chromeFill} />
-        <rect x={x + 10} y={SAFE.y + 86} width={40} height={6} rx={3} fill={muted} />
+        <rect x={x} y={SAFE.y + 36} width={cardW} height={cardH} rx={S.radius} fill={paper} stroke={moving && !broken ? cue : chrome} />
+        <rect x={x + 8} y={SAFE.y + 46} width={cardW - 16} height={28} rx={5} fill={chromeFill} />
+        <rect x={x + 8} y={SAFE.y + 84} width={36} height={6} rx={3} fill={muted} />
       </g>
     )
   }
   return (
     <g>
-      {card(SAFE.x + 8, true)}
-      {card(SAFE.x + 90, true)}
-      {card(SAFE.x + 172, false)}
-      {card(SAFE.x + 254, false)}
+      <clipPath id="fate-cards-clip">
+        <rect x={SAFE.x} y={SAFE.y} width={SAFE.w} height={SAFE.h} />
+      </clipPath>
+      <g clipPath="url(#fate-cards-clip)">
+        {card(origin, true)}
+        {card(origin + cardW + gap, true)}
+        {card(origin + 2 * (cardW + gap), false)}
+        {card(origin + 3 * (cardW + gap), false)}
+      </g>
     </g>
   )
 }

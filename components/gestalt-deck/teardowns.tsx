@@ -204,12 +204,13 @@ export function Teardowns({ onOpenPrinciple }: { onOpenPrinciple?: (slug: string
                     style={{
                       borderColor: on ? meta.color : 'var(--line)',
                       backgroundColor: on ? `color-mix(in srgb, ${meta.color} 8%, var(--paper))` : 'var(--paper)',
+                      boxShadow: on ? `0 0 0 1px ${meta.color}` : undefined,
                     }}
                   >
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-start gap-2">
                       <span
                         aria-hidden
-                        className="flex h-5 w-5 flex-none items-center justify-center rounded-full text-[11px] font-bold"
+                        className="mt-0.5 flex h-5 w-5 flex-none items-center justify-center rounded-full text-[11px] font-bold"
                         style={{ background: meta.color, color: 'var(--paper)' }}
                       >
                         {n}
@@ -217,13 +218,13 @@ export function Teardowns({ onOpenPrinciple }: { onOpenPrinciple?: (slug: string
                       <button
                         type="button"
                         onClick={() => onOpenPrinciple?.(v.slug)}
-                        className="gd-focus text-[14px] font-semibold hover:underline"
+                        className="gd-focus min-w-0 flex-1 text-left text-[14px] font-semibold leading-tight hover:underline"
                         style={{ color: 'var(--ink)' }}
                       >
                         {p?.name ?? v.slug}
                       </button>
                       <span
-                        className="ml-auto rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide"
+                        className="flex-none whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide"
                         style={{ background: `color-mix(in srgb, ${meta.color} 14%, var(--paper))`, color: meta.color }}
                       >
                         {meta.label}
@@ -235,10 +236,10 @@ export function Teardowns({ onOpenPrinciple }: { onOpenPrinciple?: (slug: string
                   </div>
                 )
               })}
-              <p className="mt-1 text-[11px]" style={{ color: 'var(--muted)' }}>
-                Green works well · ochre is mixed · orange needs work. Tap a principle name to open its lesson.
-              </p>
             </div>
+            <p className="mt-1 text-[11px]" style={{ color: 'var(--muted)' }}>
+              Green works well · ochre is mixed · orange needs work. Tap a pin or a principle name to connect the dots.
+            </p>
           </div>
         </div>
       </div>

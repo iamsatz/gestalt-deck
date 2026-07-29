@@ -54,7 +54,7 @@ export function GestaltDeck() {
 
   return (
     <main className="gd min-h-screen">
-      <div className="mx-auto max-w-4xl px-5 py-16 sm:px-8 sm:py-24">
+      <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
         {/* hero */}
         <header>
           <Link

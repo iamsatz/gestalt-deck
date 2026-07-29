@@ -42,7 +42,9 @@ export function LiveExample({
   caption: string
 }) {
   const realSet = REAL_SCREENS[slug]
-  const [device, setDevice] = useState<Device>(realSet?.mobile ? 'mobile' : realSet?.web ? 'web' : 'web')
+  const hasWeb = Boolean(realSet?.web)
+  const hasMobile = Boolean(realSet?.mobile)
+  const [device, setDevice] = useState<Device>(hasWeb ? 'web' : hasMobile ? 'mobile' : 'web')
   const real = device === 'web' ? realSet?.web : realSet?.mobile
 
   return (
@@ -68,14 +70,16 @@ export function LiveExample({
         >
           {(['web', 'mobile'] as Device[]).map((d) => {
             const on = device === d
+            const available = d === 'web' ? hasWeb : hasMobile
             return (
               <button
                 key={d}
                 type="button"
                 role="tab"
                 aria-selected={on}
-                onClick={() => setDevice(d)}
-                className="gd-focus rounded-full px-3 py-1 text-[12px] font-semibold capitalize transition-colors"
+                disabled={!available}
+                onClick={() => available && setDevice(d)}
+                className="gd-focus rounded-full px-3 py-1 text-[12px] font-semibold capitalize transition-colors disabled:cursor-not-allowed disabled:opacity-40"
                 style={{
                   backgroundColor: on ? 'var(--ochre)' : 'transparent',
                   color: on ? 'var(--paper)' : 'var(--muted)',
@@ -109,8 +113,10 @@ export function LiveExample({
           </PhoneFrame>
         )}
 
+        {real?.pins && real.pins.length > 0 && <PinLegend pins={real.pins} />}
+
         {real && (
-          <p className="mt-3 max-w-[280px] text-center text-[12px] leading-relaxed" style={{ color: 'var(--muted)' }}>
+          <p className="mt-3 max-w-md text-center text-[12px] leading-relaxed" style={{ color: 'var(--muted)' }}>
             {real.note}
             <br />
             <a
@@ -125,6 +131,32 @@ export function LiveExample({
           </p>
         )}
       </div>
+    </div>
+  )
+}
+
+/** Always-visible list of what each numbered pin means. */
+export function PinLegend({ pins }: { pins: { n: number; why?: string }[] }) {
+  const withWhy = pins.filter((p) => p.why)
+  if (withWhy.length === 0) return null
+  return (
+    <div className="mt-4 w-full max-w-xl">
+      <p className="mb-2 text-center text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>
+        Pins mark the groups — read the list below
+      </p>
+      <ol className="flex flex-col gap-1.5">
+        {withWhy.map((p) => (
+          <li key={p.n} className="flex items-start gap-2 text-[13px] leading-snug" style={{ color: 'var(--ink)' }}>
+            <span
+              className="mt-0.5 flex h-5 w-5 flex-none items-center justify-center rounded-full text-[10px] font-bold"
+              style={{ background: 'var(--mark)', color: 'var(--paper)' }}
+            >
+              {p.n}
+            </span>
+            <span>{p.why}</span>
+          </li>
+        ))}
+      </ol>
     </div>
   )
 }
